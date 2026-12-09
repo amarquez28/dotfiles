@@ -3,7 +3,7 @@
 Spec: `~/rice/desktop-rice.md`. Resume a Claude session with `cd ~/rice && claude --continue`.
 
 ## Status
-**Phase 3 of 6 done: installed and configured in COSMIC; next is first login to niri.**
+**Phase 4 of 6 done: logged into niri, verified, one polish round. Next: reboot test (phase 5).**
 
 ## Inventory (2026-12-08)
 - Fedora 44 Workstation, kernel 7.3.3-200.fc44, COSMIC session, GDM greeter.
@@ -69,13 +69,28 @@ The kernel cmdline mounts the subvolume by name (`rootflags=subvol=root`), so no
 - [x] DMS starts only in the niri session (`niri.service.wants/dms.service`), never in COSMIC.
 - [x] Smoke test: niri ran nested inside COSMIC, Ghostty opened in it, theme looked right.
 
+- [x] First niri login (2026-12-08): 3440x1440@120, scale 1, VRR supported (on-demand). niri renders on the
+  RTX 5080 (renderD128) using **81 MiB VRAM** (VRAM fix works). LM Studio GUI runs native Wayland; server on
+  :1234 answered a gpt-oss-20b request on the GPU (model unloaded, server stopped again after the test).
+- [x] Polish round 1 (screenshots in `screenshots/polish-before.png` / `polish-after.png`):
+  - Bug: `rice-session-theme` was not executable, so GTK/Qt theming never ran at login (Nautilus was stock
+    Adwaita). Now `rice-session-theme.service`, wanted by niri.service, after dms.service; logs to the journal.
+  - Gruvbox Plus folders were the default blue: now gold (`FOLDER_COLOR` in `scripts/install-themes`).
+  - DMS added `include "dms/cursor.kdl"` and `include "dms/input.kdl"` to config.kdl so its settings UI
+    works (you set cursor size 20, mouse natural scroll, accel -0.2 there). Kept; the theme script also
+    follows the DMS cursor choice for GTK apps.
+  - fastfetch key column widened.
+- [x] Verified in session: notifications (DMS is the server, gruvbox popup), clipboard history (text + images),
+  screenshot -> file + clipboard, portals (fresh gnome/gtk backends, FileChooser works and is themed,
+  ScreenCast offers monitor/window), launcher + control center + overview look right.
+
 ## Next
-1. Log out of COSMIC, choose **niri** on GDM, log in.
-2. Confirm: DMS bar, wallpaper and theme, Mod+Return, Mod+Space, Mod+/; `niri msg outputs` shows 3440x1440@120 and VRR;
-   niri is on the NVIDIA GPU; VRAM use; LM Studio starts and serves on :1234.
-3. Polish rounds with screenshots (gaps, bar, fonts, contrast, app consistency).
-4. Reboot test, then check screen sharing, file picker, audio keys, lock, notifications, clipboard history.
-5. README with screenshot, final commit; remove `/etc/sudoers.d/99-claude-temp` if it exists.
+1. Reboot, log into niri, then check that everything starts on its own: DMS, wallpaper, GTK theme
+   (`journalctl --user -u rice-session-theme -b`), portals.
+2. Needs a human: screen sharing in Firefox (pick a screen in the portal dialog), volume/mute/media keys,
+   lock screen (Mod+Alt+L) + unlock.
+3. More polish if anything looks off; README with a screenshot; final commit;
+   remove `/etc/sudoers.d/99-claude-temp` if it exists.
 
 ## Known issues / notes
 - COSMIC and the rice share GTK/Qt config files and gsettings. Each niri login runs `rice-session-theme`
