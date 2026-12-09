@@ -64,6 +64,6 @@ config on save; DMS reloads on save too. After editing `dms-settings/rice.json`,
 
 ## Restoring on a new install
 ```sh
-git clone --recurse-submodules <this repo> ~/dotfiles
+git clone --recurse-submodules git@github.com:amarquez28/dotfiles.git ~/dotfiles
 ~/dotfiles/scripts/bootstrap
 ```
