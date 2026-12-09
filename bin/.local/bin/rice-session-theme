@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Apply the gruvbox desktop theme for the niri session.
-# Run at niri startup (spawn-at-startup in config.kdl). COSMIC rewrites the
-# same GTK files and gsettings for its own theme when you log into COSMIC, so
+# Run by rice-session-theme.service (wanted by niri.service). COSMIC writes the
+# same GTK/Qt files and gsettings for its own theme when you log into COSMIC, so
 # each session sets its own look on login and the two don't fight.
 set -u
+log() { echo "rice-session-theme: $*"; }
 
+# GTK: point gtk.css at the gruvbox stylesheet.
 css="$HOME/.config/gtk-rice/gruvbox.css"
 for d in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
   mkdir -p "$d"
-  # Only replace a symlink (COSMIC's) or nothing; never clobber a real file.
+  # Only replace a symlink (COSMIC's or ours) or nothing; never clobber a real file.
   if [ -L "$d/gtk.css" ] || [ ! -e "$d/gtk.css" ]; then
     ln -sfn "$css" "$d/gtk.css"
+  else
+    log "leaving real file $d/gtk.css alone"
   fi
 done
 
@@ -20,15 +24,26 @@ for v in qt5ct qt6ct; do
   [ -f "$src" ] && install -Dm644 "$src" "$HOME/.config/$v/$v.conf"
 done
 
-g() { gsettings set org.gnome.desktop.interface "$@" 2>/dev/null; }
+# Cursor: follow whatever is chosen in DMS settings, so GTK apps match niri.
+dms="$HOME/.config/dms/settings.json"
+cursor_theme="Capitaine Cursors (Gruvbox)"; cursor_size=24
+if command -v jq >/dev/null && [ -f "$dms" ]; then
+  t="$(jq -r '.cursorSettings.theme // empty' "$dms")"
+  s="$(jq -r '.cursorSettings.size // empty' "$dms")"
+  [ -n "$t" ] && [ "$t" != "System Default" ] && cursor_theme="$t"
+  [ -n "$s" ] && cursor_size="$s"
+fi
+
+g() { gsettings set org.gnome.desktop.interface "$@" || log "gsettings $1 failed"; }
 g color-scheme 'prefer-dark'
 g gtk-theme 'adw-gtk3-dark'
 g icon-theme 'Gruvbox-Plus-Dark'
-g cursor-theme 'Capitaine Cursors (Gruvbox)'
-g cursor-size 24
+g cursor-theme "$cursor_theme"
+g cursor-size "$cursor_size"
 g accent-color 'yellow'
 g font-name 'Inter 11'
 g document-font-name 'Inter 11'
 g monospace-font-name 'JetBrains Mono 11'
 g font-antialiasing 'rgba'
 g font-hinting 'slight'
+log "applied (cursor: $cursor_theme $cursor_size)"

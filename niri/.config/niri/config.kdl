@@ -154,8 +154,8 @@ environment {
     // Do NOT set GDK_BACKEND globally: it breaks the screencast portal (niri wiki).
 }
 
-// GTK css symlinks + gsettings for this session (COSMIC sets its own on its login).
-spawn-at-startup "sh" "-c" "$HOME/.local/bin/rice-session-theme"
+// GTK/Qt theme for this session is applied by rice-session-theme.service
+// (systemd user unit wanted by niri.service, ordered after dms.service).
 
 // DankMaterialShell is started by systemd (dms.service, wanted by niri.service),
 // not by spawn-at-startup: running it twice breaks things.
@@ -190,3 +190,8 @@ animations {
 debug {
     honor-xdg-activation-with-invalid-serial
 }
+
+// DMS Include Configs: added by DMS so its Settings UI (Mod+Comma) can change
+// cursor theme/size and mouse/keyboard input. They override the blocks above.
+include "dms/cursor.kdl"
+include "dms/input.kdl"

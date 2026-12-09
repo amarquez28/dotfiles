@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply gruvbox GTK/Qt theme for the niri session
+PartOf=graphical-session.target
+After=graphical-session.target dms.service
+Requisite=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/rice-session-theme

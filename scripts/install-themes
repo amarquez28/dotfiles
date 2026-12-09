@@ -7,6 +7,7 @@
 set -euo pipefail
 
 ICONS_VERSION="v6.7.0"
+FOLDER_COLOR="gold"   # matches the gruvbox yellow accent #d79921
 CURSOR_VERSION="r5"
 
 dest="$HOME/.local/share/icons"
@@ -40,6 +41,18 @@ while IFS= read -r idx; do
   found=1
 done < <(find "$work/cursors" -name index.theme)
 [ "$found" = 1 ] || { echo "no gruvbox cursor theme found in archive" >&2; exit 1; }
+
+# Folder color: same relinking as upstream's folders-color-chooser (default is blue "plasma").
+echo ":: folder color: $FOLDER_COLOR"
+(
+  cd "$dest/Gruvbox-Plus-Dark/places/scalable"
+  for f in *-"$FOLDER_COLOR"*.svg; do
+    case "$f" in
+      "bookmarks-$FOLDER_COLOR.svg") ln -sfn "$f" folder-bookmark.svg ;;
+      *) ln -sfn "$f" "${f/-$FOLDER_COLOR/}" ;;
+    esac
+  done
+)
 
 gtk-update-icon-cache -qf "$dest/Gruvbox-Plus-Dark" 2>/dev/null || true
 echo ":: done"

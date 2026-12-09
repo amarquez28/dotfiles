@@ -8,7 +8,7 @@
   "display": {
     "separator": "  ",
     "color": { "keys": "#fabd2f", "title": "#fe8019" },
-    "key": { "width": 10 }
+    "key": { "width": 12 }
   },
   "modules": [
     "title",

@@ -32,6 +32,7 @@ echo ":: icon + cursor themes"
 
 echo ":: DMS: start with niri only (not COSMIC), apply fixed settings"
 systemctl --user add-wants niri.service dms.service
+systemctl --user add-wants niri.service rice-session-theme.service
 ./scripts/dms-apply-settings
 mkdir -p "$HOME/.local/state/dms" "$HOME/Pictures/Screenshots"
 [ -s "$HOME/.local/state/dms/session.json" ] || \
