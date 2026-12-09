@@ -1,0 +1,192 @@
+// niri — gruvbox dark rice
+// Managed in ~/dotfiles (stow package "niri"). Validate with: niri validate
+// Docs: https://github.com/YaLTeR/niri/wiki
+//
+// Layout of this config:
+//   config.kdl           this file: input, output, layout, look, env, startup
+//   rice/binds.kdl       all keybinds (cheatsheet: ~/dotfiles/KEYBINDS.md, Mod+/)
+//   rice/rules.kdl       window + layer rules
+//   dms/*.kdl            written by DankMaterialShell at runtime: NOT included,
+//                        colors are fixed gruvbox below (DMS matugen templates are off).
+
+include "rice/binds.kdl"
+include "rice/rules.kdl"
+
+input {
+    keyboard {
+        xkb {
+            // Empty: niri takes the layout from localectl (org.freedesktop.locale1).
+        }
+        numlock
+    }
+    mouse {
+        accel-profile "flat"
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+    workspace-auto-back-and-forth
+}
+
+// Dell S3425DW ultrawide on HDMI. Native 3440x1440, 120 Hz max, scale 1.
+// VRR is on-demand: enabled only while a window with the variable-refresh-rate
+// window rule (games, video players, see rice/rules.kdl) is on screen. Always-on
+// VRR on a mostly-static desktop can cause brightness flicker on some panels.
+output "HDMI-A-1" {
+    mode "3440x1440@120.000"
+    scale 1
+    transform "normal"
+    position x=0 y=0
+    variable-refresh-rate on-demand=true
+    focus-at-startup
+}
+
+layout {
+    gaps 10
+    center-focused-column "on-overflow"
+    always-center-single-column
+    background-color "#1d2021"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+    preset-window-heights {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    focus-ring {
+        width 2
+        active-color   "#d79921"   // gruvbox yellow
+        inactive-color "#504945"   // bg2
+        urgent-color   "#fb4934"   // bright red
+    }
+    border {
+        off
+    }
+    shadow {
+        on
+        softness 24
+        spread 4
+        offset x=0 y=4
+        color "#0000007a"
+        inactive-color "#00000050"
+    }
+    tab-indicator {
+        width 4
+        gap 6
+        length total-proportion=0.6
+        position "left"
+        gaps-between-tabs 4
+        corner-radius 4
+        active-color   "#d79921"
+        inactive-color "#665c54"
+        urgent-color   "#fb4934"
+    }
+    insert-hint {
+        color "#d7992166"
+    }
+    struts {
+    }
+}
+
+overview {
+    backdrop-color "#141617"
+    zoom 0.45
+    workspace-shadow {
+        softness 30
+        spread 8
+        color "#00000060"
+    }
+}
+
+recent-windows {
+    highlight {
+        active-color "#d79921"
+        urgent-color "#fb4934"
+        corner-radius 12
+    }
+    binds {
+        Alt+Tab         { next-window scope="output"; }
+        Alt+Shift+Tab   { previous-window scope="output"; }
+        Alt+grave       { next-window filter="app-id"; }
+        Alt+Shift+grave { previous-window filter="app-id"; }
+    }
+}
+
+cursor {
+    xcursor-theme "Capitaine Cursors (Gruvbox)"
+    xcursor-size 24
+    hide-when-typing
+}
+
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+config-notification {
+    disable-failed
+}
+
+environment {
+    XDG_CURRENT_DESKTOP "niri"
+    QT_QPA_PLATFORM "wayland;xcb"
+    // qt6ct also registers itself as "qt5ct", so this themes Qt5 and Qt6.
+    QT_QPA_PLATFORMTHEME "qt5ct"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    MOZ_ENABLE_WAYLAND "1"
+    TERMINAL "ghostty"
+    // dms.service is started by systemd and does not see this block: its env
+    // (DMS_DISABLE_MATUGEN, Qt theme) lives in ~/.config/systemd/user/dms.service.d/.
+    // Do NOT set GDK_BACKEND globally: it breaks the screencast portal (niri wiki).
+}
+
+// GTK css symlinks + gsettings for this session (COSMIC sets its own on its login).
+spawn-at-startup "sh" "-c" "$HOME/.local/bin/rice-session-theme"
+
+// DankMaterialShell is started by systemd (dms.service, wanted by niri.service),
+// not by spawn-at-startup: running it twice breaks things.
+// Xwayland: niri starts xwayland-satellite on demand (niri >= 25.08).
+
+animations {
+    workspace-switch {
+        spring damping-ratio=0.85 stiffness=600 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 160
+        curve "ease-out-expo"
+    }
+    window-close {
+        duration-ms 140
+        curve "ease-out-quad"
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.88 stiffness=500 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.82 stiffness=420 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=0.88 stiffness=500 epsilon=0.0001
+    }
+    overview-open-close {
+        spring damping-ratio=0.88 stiffness=800 epsilon=0.0001
+    }
+}
+
+debug {
+    honor-xdg-activation-with-invalid-serial
+}

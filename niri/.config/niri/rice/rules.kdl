@@ -1,0 +1,78 @@
+// Window and layer rules.
+
+// Rounded corners everywhere; niri clips the window to them.
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+// Dim unfocused windows slightly so the focused one reads first on the ultrawide.
+window-rule {
+    match is-focused=false
+    opacity 0.96
+}
+
+// Terminals sit at a third of the ultrawide by default.
+window-rule {
+    match app-id="^com\\.mitchellh\\.ghostty$"
+    default-column-width { proportion 0.33333; }
+}
+
+// Dialogs and small utilities float.
+window-rule {
+    match app-id="^org\\.gnome\\.Calculator$"
+    match app-id="^pavucontrol$"
+    match app-id="^org\\.pulseaudio\\.pavucontrol$"
+    match app-id="^nm-connection-editor$"
+    match app-id="^blueman-manager$"
+    match app-id="^xdg-desktop-portal-gtk$"
+    match app-id="^xdg-desktop-portal-gnome$"
+    match title="^Picture-in-Picture$"
+    match app-id="^firefox$" title="^Library$"
+    open-floating true
+}
+
+// File pickers from portals: float and size them sensibly.
+window-rule {
+    match app-id="^org\\.gnome\\.Nautilus$" title="^(Open|Save|Select).*"
+    match title="^(Open File|Save File|Save As|Choose Files?)$"
+    open-floating true
+    default-column-width { fixed 1100; }
+    default-window-height { fixed 750; }
+}
+
+// VRR is on-demand (see output block): enable it for games and video.
+window-rule {
+    match app-id="^steam_app_"
+    match app-id="^gamescope$"
+    match app-id="^mpv$"
+    variable-refresh-rate true
+}
+
+// Steam notifications in the corner, never stealing focus.
+window-rule {
+    match app-id="^steam$" title="^notificationtoasts_\\d+_desktop$"
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
+}
+
+// Keep password managers and polkit prompts out of screencasts.
+window-rule {
+    match app-id="^org\\.keepassxc\\.KeePassXC$"
+    match app-id="^org\\.gnome\\.seahorse\\.Application$"
+    block-out-from "screencast"
+}
+
+// DankMaterialShell (Quickshell) surfaces sit inside the overview backdrop.
+layer-rule {
+    match namespace="^quickshell$"
+    place-within-backdrop true
+}
+
+// Notifications and the lock screen never appear in screencasts.
+layer-rule {
+    match namespace="^dms:notification"
+    match namespace="^dms:lock"
+    block-out-from "screencast"
+}

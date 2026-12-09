@@ -1,0 +1,140 @@
+// Keybinds. Mod = Super. Cheatsheet: ~/dotfiles/KEYBINDS.md, or press Mod+/.
+// hotkey-overlay-title is what the DMS keybind viewer and niri's overlay show.
+
+binds {
+    // ── Help ──────────────────────────────────────────────────────────────
+    Mod+Slash hotkey-overlay-title="Keybind cheatsheet" {
+        spawn "dms" "ipc" "call" "keybinds" "toggle" "niri";
+    }
+    Mod+Shift+Slash hotkey-overlay-title="niri hotkey overlay" { show-hotkey-overlay; }
+
+    // ── Apps & shell ──────────────────────────────────────────────────────
+    Mod+Return hotkey-overlay-title="Terminal (Ghostty)" { spawn "ghostty"; }
+    Mod+Space  hotkey-overlay-title="App launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+E      hotkey-overlay-title="File manager (yazi)" { spawn "ghostty" "-e" "yazi"; }
+    Mod+Shift+E hotkey-overlay-title="File manager (Nautilus)" { spawn "nautilus" "--new-window"; }
+    Mod+B      hotkey-overlay-title="Browser (Firefox)" { spawn "firefox"; }
+    Mod+V      hotkey-overlay-title="Clipboard history" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+N      hotkey-overlay-title="Notification center" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    Mod+A      hotkey-overlay-title="Control center" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+    Mod+D      hotkey-overlay-title="Dashboard" { spawn "dms" "ipc" "call" "dash" "toggle" ""; }
+    Mod+M      hotkey-overlay-title="Media" { spawn "dms" "ipc" "call" "dash" "toggle" "media"; }
+    Mod+Comma  hotkey-overlay-title="DMS settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
+    Mod+Y      hotkey-overlay-title="Wallpapers" { spawn "dms" "ipc" "call" "dash" "toggle" "wallpaper"; }
+    Mod+Shift+C hotkey-overlay-title="Color picker" { spawn "dms" "ipc" "call" "color-picker" "toggle"; }
+    Ctrl+Shift+Escape hotkey-overlay-title="Task manager" { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
+
+    // ── Session ───────────────────────────────────────────────────────────
+    Mod+Alt+L   hotkey-overlay-title="Lock screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
+    Mod+X       hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    Mod+Alt+I   hotkey-overlay-title="Toggle idle inhibit (keep awake)" { spawn "dms" "ipc" "call" "inhibit" "toggle"; }
+    Mod+Shift+P hotkey-overlay-title="Monitor off" { power-off-monitors; }
+    Mod+Ctrl+Shift+Q hotkey-overlay-title="Quit niri (log out)" { quit; }
+    Mod+Escape allow-inhibiting=false hotkey-overlay-title="Toggle shortcut inhibit" { toggle-keyboard-shortcuts-inhibit; }
+
+    // ── Screenshots (saved to ~/Pictures/Screenshots AND copied) ──────────
+    Print       hotkey-overlay-title="Screenshot: region" { screenshot; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot: region" { screenshot; }
+    Ctrl+Print  hotkey-overlay-title="Screenshot: screen" { screenshot-screen; }
+    Alt+Print   hotkey-overlay-title="Screenshot: window" { screenshot-window; }
+
+    // ── Windows ───────────────────────────────────────────────────────────
+    Mod+Q repeat=false hotkey-overlay-title="Close window" { close-window; }
+    Mod+F       hotkey-overlay-title="Maximize column" { maximize-column; }
+    Mod+Shift+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
+    Mod+Ctrl+F  hotkey-overlay-title="Expand column to free space" { expand-column-to-available-width; }
+    Mod+T       hotkey-overlay-title="Toggle floating" { toggle-window-floating; }
+    Mod+Shift+T hotkey-overlay-title="Focus floating/tiling" { switch-focus-between-floating-and-tiling; }
+    Mod+W       hotkey-overlay-title="Toggle tabbed column" { toggle-column-tabbed-display; }
+    Mod+C       hotkey-overlay-title="Center column" { center-column; }
+    Mod+Ctrl+C  hotkey-overlay-title="Center visible columns" { center-visible-columns; }
+    Mod+O repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
+    Mod+Tab repeat=false { toggle-overview; }
+
+    // ── Focus (vim keys + arrows) ─────────────────────────────────────────
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-or-workspace-down; }
+    Mod+K     { focus-window-or-workspace-up; }
+    Mod+L     { focus-column-right; }
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-or-workspace-down; }
+    Mod+Up    { focus-window-or-workspace-up; }
+    Mod+Right { focus-column-right; }
+    Mod+Home  { focus-column-first; }
+    Mod+End   { focus-column-last; }
+
+    // ── Move ──────────────────────────────────────────────────────────────
+    Mod+Shift+H     { move-column-left; }
+    Mod+Shift+J     { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K     { move-window-up-or-to-workspace-up; }
+    Mod+Shift+L     { move-column-right; }
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Down  { move-window-down-or-to-workspace-down; }
+    Mod+Shift+Up    { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Home  { move-column-to-first; }
+    Mod+Shift+End   { move-column-to-last; }
+
+    // ── Columns: stack windows / pull them out ────────────────────────────
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Period       { expel-window-from-column; }
+
+    // ── Size ──────────────────────────────────────────────────────────────
+    Mod+R       hotkey-overlay-title="Cycle column width" { switch-preset-column-width; }
+    Mod+Shift+R hotkey-overlay-title="Cycle window height" { switch-preset-window-height; }
+    Mod+Ctrl+R  { reset-window-height; }
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // ── Workspaces ────────────────────────────────────────────────────────
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+U         { focus-workspace-down; }
+    Mod+I         { focus-workspace-up; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up   { focus-workspace-up; }
+    Mod+Ctrl+U    { move-column-to-workspace-down; }
+    Mod+Ctrl+I    { move-column-to-workspace-up; }
+    Mod+Shift+U   { move-workspace-down; }
+    Mod+Shift+I   { move-workspace-up; }
+
+    // ── Mouse wheel ───────────────────────────────────────────────────────
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp   { focus-column-left; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollLeft  { focus-column-left; }
+
+    // ── Media & volume (work on the lock screen too) ──────────────────────
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
+    XF86AudioMute        allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "micmute"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioPause       allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioNext        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
+    XF86AudioStop        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "stop"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+}

@@ -1,0 +1,30 @@
+# Ghostty — gruvbox dark hard (shared with macOS where it makes sense)
+theme = Gruvbox Dark Hard
+
+font-family = "JetBrains Mono"
+font-size = 13
+font-feature = calt
+font-feature = liga
+adjust-cell-height = 8%
+
+# Slight transparency; niri draws a solid gruvbox background behind it.
+background-opacity = 0.94
+background-blur = true
+#macos-titlebar-style = hidden
+
+window-padding-x = 14
+window-padding-y = 10
+window-padding-balance = true
+window-decoration = none
+gtk-titlebar = false
+
+cursor-style = block
+cursor-style-blink = false
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+confirm-close-surface = false
+shell-integration-features = no-cursor,sudo,title
+
+# Keep selection readable on gruvbox
+selection-background = #504945
+selection-foreground = #ebdbb2

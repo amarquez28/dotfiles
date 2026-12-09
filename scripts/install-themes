@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Install the gruvbox icon and cursor themes into ~/.local/share/icons.
+# Neither has an RPM in Fedora, RPM Fusion or a maintained COPR, so they come
+# from upstream GitHub releases, pinned here. Re-run to update after bumping a version.
+#   Icons:  Gruvbox Plus (SylEleuth/gruvbox-plus-icon-pack), GPL-3.0
+#   Cursor: Capitaine Cursors, gruvbox variant (sainnhe/capitaine-cursors), LGPL-3.0 (from upstream)
+set -euo pipefail
+
+ICONS_VERSION="v6.7.0"
+CURSOR_VERSION="r5"
+
+dest="$HOME/.local/share/icons"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$dest"
+
+echo ":: Gruvbox Plus icons $ICONS_VERSION"
+curl -fsSL -o "$work/icons.zip" \
+  "https://github.com/SylEleuth/gruvbox-plus-icon-pack/releases/download/${ICONS_VERSION}/gruvbox-plus-icon-pack-${ICONS_VERSION#v}.zip"
+mkdir -p "$work/icons" && unzip -q "$work/icons.zip" -d "$work/icons"
+for t in Gruvbox-Plus-Dark Gruvbox-Plus-Light; do
+  src="$(find "$work/icons" -maxdepth 2 -type d -name "$t" | head -1)"
+  [ -n "$src" ] || { echo "missing $t in archive" >&2; exit 1; }
+  rm -rf "${dest:?}/$t"
+  cp -a "$src" "$dest/$t"
+done
+
+echo ":: Capitaine Cursors (gruvbox) $CURSOR_VERSION"
+curl -fsSL -o "$work/cursors.zip" \
+  "https://github.com/sainnhe/capitaine-cursors/releases/download/${CURSOR_VERSION}/Linux.zip"
+mkdir -p "$work/cursors" && unzip -q "$work/cursors.zip" -d "$work/cursors"
+found=0
+while IFS= read -r idx; do
+  d="$(dirname "$idx")"
+  name="$(basename "$d")"
+  case "$name" in *Gruvbox*|*gruvbox*) ;; *) continue ;; esac
+  rm -rf "${dest:?}/$name"
+  cp -a "$d" "$dest/$name"
+  echo "   installed $name"
+  found=1
+done < <(find "$work/cursors" -name index.theme)
+[ "$found" = 1 ] || { echo "no gruvbox cursor theme found in archive" >&2; exit 1; }
+
+gtk-update-icon-cache -qf "$dest/Gruvbox-Plus-Dark" 2>/dev/null || true
+echo ":: done"

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Apply the gruvbox desktop theme for the niri session.
+# Run at niri startup (spawn-at-startup in config.kdl). COSMIC rewrites the
+# same GTK files and gsettings for its own theme when you log into COSMIC, so
+# each session sets its own look on login and the two don't fight.
+set -u
+
+css="$HOME/.config/gtk-rice/gruvbox.css"
+for d in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
+  mkdir -p "$d"
+  # Only replace a symlink (COSMIC's) or nothing; never clobber a real file.
+  if [ -L "$d/gtk.css" ] || [ ! -e "$d/gtk.css" ]; then
+    ln -sfn "$css" "$d/gtk.css"
+  fi
+done
+
+# Qt: COSMIC also writes qt5ct.conf / qt6ct.conf, so copy ours in per session.
+for v in qt5ct qt6ct; do
+  src="$HOME/.config/rice/$v.conf"
+  [ -f "$src" ] && install -Dm644 "$src" "$HOME/.config/$v/$v.conf"
+done
+
+g() { gsettings set org.gnome.desktop.interface "$@" 2>/dev/null; }
+g color-scheme 'prefer-dark'
+g gtk-theme 'adw-gtk3-dark'
+g icon-theme 'Gruvbox-Plus-Dark'
+g cursor-theme 'Capitaine Cursors (Gruvbox)'
+g cursor-size 24
+g accent-color 'yellow'
+g font-name 'Inter 11'
+g document-font-name 'Inter 11'
+g monospace-font-name 'JetBrains Mono 11'
+g font-antialiasing 'rgba'
+g font-hinting 'slight'

@@ -1,0 +1,72 @@
+# eza — gruvbox dark
+colourful: true
+filekinds:
+  normal: {foreground: "#ebdbb2"}
+  directory: {foreground: "#83a598", is_bold: true}
+  symlink: {foreground: "#8ec07c"}
+  pipe: {foreground: "#928374"}
+  block_device: {foreground: "#fabd2f"}
+  char_device: {foreground: "#fabd2f"}
+  socket: {foreground: "#d3869b"}
+  special: {foreground: "#d3869b"}
+  executable: {foreground: "#b8bb26", is_bold: true}
+  mount_point: {foreground: "#83a598", is_underline: true}
+perms:
+  user_read: {foreground: "#fabd2f"}
+  user_write: {foreground: "#fb4934"}
+  user_execute_file: {foreground: "#b8bb26"}
+  user_execute_other: {foreground: "#b8bb26"}
+  group_read: {foreground: "#d79921"}
+  group_write: {foreground: "#cc241d"}
+  group_execute: {foreground: "#98971a"}
+  other_read: {foreground: "#bdae93"}
+  other_write: {foreground: "#cc241d"}
+  other_execute: {foreground: "#98971a"}
+  special_user_file: {foreground: "#d3869b"}
+  special_other: {foreground: "#d3869b"}
+  attribute: {foreground: "#928374"}
+size:
+  major: {foreground: "#d5c4a1"}
+  minor: {foreground: "#a89984"}
+  number_byte: {foreground: "#bdae93"}
+  number_kilo: {foreground: "#d5c4a1"}
+  number_mega: {foreground: "#fabd2f"}
+  number_giga: {foreground: "#fe8019"}
+  number_huge: {foreground: "#fb4934"}
+  unit_byte: {foreground: "#928374"}
+  unit_kilo: {foreground: "#928374"}
+  unit_mega: {foreground: "#d79921"}
+  unit_giga: {foreground: "#d65d0e"}
+  unit_huge: {foreground: "#cc241d"}
+users:
+  user_you: {foreground: "#fabd2f"}
+  user_root: {foreground: "#fb4934"}
+  user_other: {foreground: "#d3869b"}
+  group_yours: {foreground: "#d79921"}
+  group_other: {foreground: "#928374"}
+  group_root: {foreground: "#fb4934"}
+links:
+  normal: {foreground: "#8ec07c"}
+  multi_link_file: {foreground: "#fe8019"}
+git:
+  new: {foreground: "#b8bb26"}
+  modified: {foreground: "#fabd2f"}
+  deleted: {foreground: "#fb4934"}
+  renamed: {foreground: "#8ec07c"}
+  typechange: {foreground: "#d3869b"}
+  ignored: {foreground: "#665c54"}
+  conflicted: {foreground: "#fe8019"}
+git_repo:
+  branch_main: {foreground: "#b8bb26"}
+  branch_other: {foreground: "#fabd2f"}
+  git_clean: {foreground: "#b8bb26"}
+  git_dirty: {foreground: "#fb4934"}
+date: {foreground: "#83a598"}
+inode: {foreground: "#928374"}
+blocks: {foreground: "#928374"}
+header: {foreground: "#ebdbb2", is_underline: true}
+octal: {foreground: "#d3869b"}
+punctuation: {foreground: "#665c54"}
+control_char: {foreground: "#8ec07c"}
+broken_symlink: {foreground: "#fb4934"}
+broken_path_overlay: {foreground: "#504945"}

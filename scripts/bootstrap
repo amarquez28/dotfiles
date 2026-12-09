@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Rebuild this rice on a fresh Fedora 44 install (or re-apply it here).
+# Idempotent: safe to run again. Needs sudo for packages and /etc files.
+# Never touches the kernel, NVIDIA driver, bootloader or the Windows disk.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+
+echo ":: COPRs"
+for c in yalter/niri duxlabs/dms lihaohong/yazi che/nerd-fonts; do
+  sudo dnf -y copr enable "$c" >/dev/null
+done
+
+echo ":: packages"
+sudo dnf -y install --exclude='kernel*,*nvidia*,akmod*,kmod-*' \
+  niri xwayland-satellite dms quickshell \
+  xdg-desktop-portal-gnome xdg-desktop-portal-gtk nautilus gnome-keyring \
+  cliphist wl-clipboard grim slurp brightnessctl playerctl pavucontrol \
+  stow jq git zsh zsh-autosuggestions zsh-syntax-highlighting \
+  ghostty neovim zoxide fzf eza bat btop fastfetch yazi atuin \
+  adw-gtk3-theme qt5ct qt6ct kvantum papirus-icon-theme \
+  rsms-inter-fonts jetbrains-mono-fonts-all nerd-fonts \
+  matugen dgop cava resvg
+# Ghostty comes from the scottames/ghostty COPR; starship is a binary in /usr/local/bin.
+
+echo ":: dotfiles"
+git submodule update --init
+stow --no-folding -t "$HOME" bat bin btop dms eza fastfetch fontconfig ghostty gtk niri qt starship wallpapers yazi zsh
+stow -t "$HOME" nvim
+
+echo ":: icon + cursor themes"
+./scripts/install-themes
+
+echo ":: DMS: start with niri only (not COSMIC), apply fixed settings"
+systemctl --user add-wants niri.service dms.service
+./scripts/dms-apply-settings
+mkdir -p "$HOME/.local/state/dms" "$HOME/Pictures/Screenshots"
+[ -s "$HOME/.local/state/dms/session.json" ] || \
+  printf '{"wallpaperPath":"%s","isLightMode":false}\n' \
+    "$HOME/.local/share/wallpapers/gruvbox/gruvbox-dunes.png" > "$HOME/.local/state/dms/session.json"
+
+echo ":: system files"
+sudo install -Dm644 system/etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json \
+  /etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json
+# This machine serves LM Studio: never suspend (also stops GDM's idle suspend).
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+niri validate
+echo ":: done. Log out, pick 'niri' on the GDM login screen (gear icon)."

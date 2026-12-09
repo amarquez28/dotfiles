@@ -1,0 +1,23 @@
+{
+  "currentThemeName": "custom",
+  "customThemeFile": "~/.config/dms/themes/gruvbox.json",
+  "runDmsMatugenTemplates": false,
+  "runUserMatugenTemplates": false,
+  "fontFamily": "Inter",
+  "monoFontFamily": "JetBrains Mono",
+  "fontWeight": 500,
+  "iconThemeDark": "Gruvbox-Plus-Dark",
+  "acLockTimeout": 600,
+  "acPostLockMonitorTimeout": 60,
+  "acMonitorTimeout": 900,
+  "acSuspendTimeout": 0,
+  "batterySuspendTimeout": 0,
+  "lockBeforeSuspend": true,
+  "loginctlLockIntegration": true,
+  "fadeToLockEnabled": true,
+  "fadeToLockGracePeriod": 5,
+  "fadeToDpmsEnabled": true,
+  "fadeToDpmsGracePeriod": 5,
+  "wallpaperFillMode": "Fill",
+  "weatherEnabled": false
+}
