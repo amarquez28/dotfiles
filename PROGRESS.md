@@ -3,7 +3,7 @@
 Spec: `~/rice/desktop-rice.md`. Resume a Claude session with `cd ~/rice && claude --continue`.
 
 ## Status
-**Phase 4 of 6 done: logged into niri, verified, one polish round. Next: reboot test (phase 5).**
+**All 6 phases done (2026-12-08).** Maintenance notes are in README.md.
 
 ## Inventory (2026-12-08)
 - Fedora 44 Workstation, kernel 7.3.3-200.fc44, COSMIC session, GDM greeter.
@@ -84,13 +84,17 @@ The kernel cmdline mounts the subvolume by name (`rootflags=subvol=root`), so no
   screenshot -> file + clipboard, portals (fresh gnome/gtk backends, FileChooser works and is themed,
   ScreenCast offers monitor/window), launcher + control center + overview look right.
 
+- [x] Reboot test: niri, DMS, portals and `rice-session-theme.service` all start on their own; theme applied;
+  suspend still masked; 3440x1440@120. You checked media keys, lock screen, notifications and clipboard by hand.
+  Screen sharing: skipped at your request (the ScreenCast portal is available if you ever need it).
+- [x] Polish round 2: yazi's theme failed to parse on yazi 26.x (`name` -> `url` in filetype rules,
+  `hovered` -> `[indicator]`, `**/` mime prefixes, renamed help/confirm keys); folder icons made gruvbox.
+- [x] README.md with screenshot, fallback and update instructions. Final commit.
+- [x] Removed `/etc/sudoers.d/99-claude-temp`.
+
 ## Next
-1. Reboot, log into niri, then check that everything starts on its own: DMS, wallpaper, GTK theme
-   (`journalctl --user -u rice-session-theme -b`), portals.
-2. Needs a human: screen sharing in Firefox (pick a screen in the portal dialog), volume/mute/media keys,
-   lock screen (Mod+Alt+L) + unlock.
-3. More polish if anything looks off; README with a screenshot; final commit;
-   remove `/etc/sudoers.d/99-claude-temp` if it exists.
+Nothing outstanding. Ideas if you want more later: a matching GDM/greeter theme (DMS has `dms-greeter`),
+Firefox gruvbox theme, Kvantum for Qt apps that ignore qt5ct palettes.
 
 ## Known issues / notes
 - COSMIC and the rice share GTK/Qt config files and gsettings. Each niri login runs `rice-session-theme`
