@@ -185,6 +185,7 @@ debug {
 include "rice/host.kdl"
 
 // DMS Include Configs: added by DMS so its Settings UI (Mod+Comma) can change
-// cursor theme/size and mouse/keyboard input. They override the blocks above.
+// cursor theme/size, mouse/keyboard input and displays. They override the blocks above.
 include optional=true "dms/cursor.kdl"
 include optional=true "dms/input.kdl"
+include optional=true "dms/outputs.kdl"

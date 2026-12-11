@@ -13,7 +13,7 @@ input {
 // Built-in panel. No mode line: the height depends on appledrm.show_notch
 // (2160 hidden, 2234 shown), and niri picks the native one either way.
 output "eDP-1" {
-    scale 2
+    scale 1.7
     focus-at-startup
 }
 
