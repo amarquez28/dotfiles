@@ -78,7 +78,7 @@ Shared packages live at the top level. Each machine adds one `host-*` stow packa
 | `/etc` | `system/desktop/` (NVIDIA) | `system/mac/` (notch, lid, probe-rs udev) |
 
 `scripts/host` detects the machine. **Moving an existing desktop checkout to this layout:** run
-`cd ~/dotfiles && stow --no-folding -t ~ host-desktop` right after pulling. Until then niri can't find
+`cd ~/dotfiles && git submodule update --init && stow --no-folding -t ~ host-desktop` right after pulling. Until then niri can't find
 `rice/host.kdl` and refuses the new config.
 
 ## MacBook (Fedora Asahi Remix)
