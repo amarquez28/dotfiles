@@ -80,3 +80,32 @@ Shared packages live at the top level. Each machine adds one `host-*` stow packa
 `scripts/host` detects the machine. **Moving an existing desktop checkout to this layout:** run
 `cd ~/dotfiles && stow --no-folding -t ~ host-desktop` right after pulling. Until then niri can't find
 `rice/host.kdl` and refuses the new config.
+
+## MacBook (Fedora Asahi Remix)
+16" M1 Max. Plasma stays installed as the fallback: pick it on the login screen.
+
+**Update**
+```sh
+sudo dnf upgrade --refresh                     # system, Asahi kernel, niri, DMS, Ghostty, yazi
+rustup update && cargo install --locked starship probe-rs-tools   # these two are built with cargo
+niri validate
+```
+Zed updates itself. CLion lives in `~/.local/opt/clion` (a symlink to the version folder): unpack the new
+arm64 tarball next to it and move the link. Only ever install kernels from the Asahi repo.
+
+**Roll back to before the rice** (snapshots from 2026-12-11). Log out, press Ctrl+Alt+F3 (add Fn if needed), then:
+```sh
+sudo mount -o subvolid=5 /dev/nvme0n1p6 /mnt && cd /mnt
+sudo mv root root-broken && sudo btrfs subvolume snapshot snapshots/root-pre-rice-2026-12-11 root
+sudo mv home home-broken && sudo btrfs subvolume snapshot snapshots/home-pre-rice-2026-12-11 home
+cd / && sudo umount /mnt && sudo reboot
+```
+This takes `/home` back too; newer files stay in `home-broken`. `/boot` is not in the snapshots, so boot a kernel
+the snapshot has modules for (7.2.12-402 or 7.3.4-401). If both are gone from the boot menu, don't roll back root.
+
+**Notes**
+- Charge limit: 80%. For a full charge before a trip:
+  `echo 100 | sudo tee /sys/class/power_supply/macsmc-battery/charge_control_end_threshold` (80 to go back).
+- Notch strip: `system/mac/etc/modprobe.d/90-notch.conf`. Undo by deleting it from `/etc/modprobe.d` and rebuilding the initramfs.
+- Display scale and layout set in the DMS settings go to `~/.config/niri/dms/outputs.kdl`, which overrides `host-mac`.
+- External monitors work over HDMI only. Don't touch the asahi-audio or speakersafetyd configs: they protect the speakers.
