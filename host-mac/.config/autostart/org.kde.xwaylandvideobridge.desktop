@@ -1,0 +1,9 @@
+[Desktop Entry]
+# Overrides /etc/xdg/autostart: start only in Plasma. In niri it shows up as a black window.
+Type=Application
+Name=Xwayland Video Bridge
+Exec=xwaylandvideobridge
+Icon=org.kde.xwaylandvideobridge
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

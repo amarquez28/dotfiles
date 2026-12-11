@@ -31,7 +31,9 @@ layout {
     gaps 10
     center-focused-column "on-overflow"
     always-center-single-column
-    background-color "#1d2021"
+    // Transparent, because the DMS wallpaper sits in the backdrop behind the
+    // workspaces (rice/rules.kdl). A solid color here hides it.
+    background-color "transparent"
 
     preset-column-widths {
         proportion 0.33333
