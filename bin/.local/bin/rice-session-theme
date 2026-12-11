@@ -13,6 +13,10 @@ for d in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
   # Only replace a symlink (COSMIC's or ours) or nothing; never clobber a real file.
   if [ -L "$d/gtk.css" ] || [ ! -e "$d/gtk.css" ]; then
     ln -sfn "$css" "$d/gtk.css"
+  elif ! grep -qvE "^[[:space:]]*(@import .*(colors\.css|window_decorations\.css|gtk-rice/gruvbox\.css).*)?$" "$d/gtk.css"; then
+    # KDE's stub (nothing but imports). Use a small real file, not a symlink:
+    # Plasma rewrites gtk.css in place and would write through it into this repo.
+    printf '@import url("file://%s");\n' "$css" > "$d/gtk.css"
   else
     log "leaving real file $d/gtk.css alone"
   fi

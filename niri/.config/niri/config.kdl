@@ -6,6 +6,8 @@
 //   config.kdl           this file: input, output, layout, look, env, startup
 //   rice/binds.kdl       all keybinds (cheatsheet: ~/dotfiles/KEYBINDS.md, Mod+/)
 //   rice/rules.kdl       window + layer rules
+//   rice/host.kdl        this machine only: outputs, touchpad, extra keys
+//                        (stow package host-desktop or host-mac)
 //   dms/*.kdl            written by DankMaterialShell at runtime: NOT included,
 //                        colors are fixed gruvbox below (DMS matugen templates are off).
 
@@ -17,26 +19,12 @@ input {
         xkb {
             // Empty: niri takes the layout from localectl (org.freedesktop.locale1).
         }
-        numlock
     }
     mouse {
         accel-profile "flat"
     }
     focus-follows-mouse max-scroll-amount="0%"
     workspace-auto-back-and-forth
-}
-
-// Dell S3425DW ultrawide on HDMI. Native 3440x1440, 120 Hz max, scale 1.
-// VRR is on-demand: enabled only while a window with the variable-refresh-rate
-// window rule (games, video players, see rice/rules.kdl) is on screen. Always-on
-// VRR on a mostly-static desktop can cause brightness flicker on some panels.
-output "HDMI-A-1" {
-    mode "3440x1440@120.000"
-    scale 1
-    transform "normal"
-    position x=0 y=0
-    variable-refresh-rate on-demand=true
-    focus-at-startup
 }
 
 layout {
@@ -191,7 +179,10 @@ debug {
     honor-xdg-activation-with-invalid-serial
 }
 
+// Per-machine settings. Later includes override earlier ones.
+include "rice/host.kdl"
+
 // DMS Include Configs: added by DMS so its Settings UI (Mod+Comma) can change
 // cursor theme/size and mouse/keyboard input. They override the blocks above.
-include "dms/cursor.kdl"
-include "dms/input.kdl"
+include optional=true "dms/cursor.kdl"
+include optional=true "dms/input.kdl"

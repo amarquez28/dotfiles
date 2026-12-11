@@ -84,3 +84,19 @@ including on the lock screen.
 
 ## Mouse
 Mod+Left-drag moves a window, Mod+Right-drag resizes it (niri defaults).
+
+## MacBook only (`host-mac`)
+**Cmd is `Mod` (Super)**, Option is Alt. The top row does media functions by default; hold **Fn** for F1 to F12.
+
+| Keys | Action |
+|---|---|
+| Brightness / volume / media keys | As printed |
+| Mod+Brightness up / down | Keyboard backlight up / down (no dedicated keys on this model) |
+| F3 (Mission Control) | Overview |
+| F4 (Search) | App launcher |
+| F6 (moon) | Nothing: it would suspend by default, which is disabled |
+| Mod+Shift+S / Mod+Ctrl+S / Mod+Alt+S | Screenshot: region / screen / window (no Print key) |
+| Fn+Left / Right / Up / Down | Home / End / Page Up / Page Down |
+
+Touchpad: tap to click, two-finger tap or click = right click, natural scrolling.
+Three-finger swipe left/right scrolls the columns, up/down switches workspace; four-finger swipe up opens the overview.

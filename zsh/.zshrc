@@ -3,6 +3,7 @@
 export EDITOR=nvim
 export VISUAL=nvim
 export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$HOME/go/bin:$PATH"
+[ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"   # rustup, probe-rs, starship
 
 # ── oh-my-zsh (prompt is starship, so no OMZ theme) ──────────────────────
 export ZSH="$HOME/.oh-my-zsh"

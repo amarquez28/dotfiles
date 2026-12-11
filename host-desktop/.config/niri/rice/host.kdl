@@ -1,0 +1,26 @@
+// Desktop only (stow package "host-desktop").
+
+input {
+    keyboard {
+        numlock
+    }
+}
+
+// Dell S3425DW ultrawide on HDMI. Native 3440x1440, 120 Hz max, scale 1.
+// VRR is on-demand: enabled only while a window with the variable-refresh-rate
+// window rule (games, video players, see rice/rules.kdl) is on screen. Always-on
+// VRR on a mostly-static desktop can cause brightness flicker on some panels.
+output "HDMI-A-1" {
+    mode "3440x1440@120.000"
+    scale 1
+    transform "normal"
+    position x=0 y=0
+    variable-refresh-rate on-demand=true
+    focus-at-startup
+}
+
+// Terminals sit at a third of the ultrawide by default.
+window-rule {
+    match app-id="^com\\.mitchellh\\.ghostty$"
+    default-column-width { proportion 0.33333; }
+}

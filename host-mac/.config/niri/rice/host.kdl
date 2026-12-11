@@ -1,0 +1,40 @@
+// 16" MacBook Pro (M1 Max, Fedora Asahi) only. Stow package "host-mac".
+
+input {
+    touchpad {
+        tap
+        natural-scroll
+        dwt                         // ignore touches while typing
+        click-method "clickfinger"  // two-finger click = right click
+        scroll-factor 0.6
+    }
+}
+
+// Built-in panel. No mode line: the height depends on appledrm.show_notch
+// (2160 hidden, 2234 shown), and niri picks the native one either way.
+output "eDP-1" {
+    scale 2
+    focus-at-startup
+}
+
+// External monitor over HDMI: niri picks its preferred mode and scale and puts
+// it to the right of the panel. USB-C/Thunderbolt displays don't work on Asahi yet.
+output "HDMI-A-1" {
+}
+
+layout {
+    gaps 8
+}
+
+binds {
+    // ── Laptop keys (media functions by default, Fn+key = F1..F12) ─────────
+    // This keyboard has no backlight keys: Mod + screen brightness does it.
+    Mod+XF86MonBrightnessUp   allow-when-locked=true hotkey-overlay-title="Keyboard backlight up" { spawn "brightnessctl" "-q" "-d" "kbd_backlight" "set" "10%+"; }
+    Mod+XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Keyboard backlight down" { spawn "brightnessctl" "-q" "-d" "kbd_backlight" "set" "10%-"; }
+    XF86LaunchA repeat=false { toggle-overview; }                                // F3
+    XF86Search { spawn "dms" "ipc" "call" "spotlight" "toggle"; }                // F4
+
+    // No Print key on this keyboard (Mod+Shift+S is region, as on the desktop).
+    Mod+Ctrl+S hotkey-overlay-title="Screenshot: screen" { screenshot-screen; }
+    Mod+Alt+S  hotkey-overlay-title="Screenshot: window" { screenshot-window; }
+}

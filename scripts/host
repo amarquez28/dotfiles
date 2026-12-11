@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Print which host-* set this machine uses: "mac" on Apple Silicon, else "desktop".
+if grep -qa '^Apple ' /proc/device-tree/model 2>/dev/null; then echo mac; else echo desktop; fi

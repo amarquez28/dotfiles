@@ -67,3 +67,16 @@ config on save; DMS reloads on save too. After editing `dms-settings/rice.json`,
 git clone --recurse-submodules git@github.com:amarquez28/dotfiles.git ~/dotfiles
 ~/dotfiles/scripts/bootstrap
 ```
+
+## Machines
+Shared packages live at the top level. Each machine adds one `host-*` stow package plus matching files:
+
+| | Desktop | MacBook (Fedora Asahi) |
+|---|---|---|
+| niri | `host-desktop/` (ultrawide output, numlock) | `host-mac/` (panel, touchpad, laptop keys) |
+| DMS | `dms-settings/host-desktop.json` | `dms-settings/host-mac.json` |
+| `/etc` | `system/desktop/` (NVIDIA) | `system/mac/` (notch, lid, probe-rs udev) |
+
+`scripts/host` detects the machine. **Moving an existing desktop checkout to this layout:** run
+`cd ~/dotfiles && stow --no-folding -t ~ host-desktop` right after pulling. Until then niri can't find
+`rice/host.kdl` and refuses the new config.

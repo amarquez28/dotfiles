@@ -1,0 +1,7 @@
+{
+  "acLockTimeout": 600,
+  "acPostLockMonitorTimeout": 60,
+  "acMonitorTimeout": 900,
+  "acSuspendTimeout": 0,
+  "batterySuspendTimeout": 0
+}

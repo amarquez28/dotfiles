@@ -13,12 +13,6 @@ window-rule {
     opacity 0.96
 }
 
-// Terminals sit at a third of the ultrawide by default.
-window-rule {
-    match app-id="^com\\.mitchellh\\.ghostty$"
-    default-column-width { proportion 0.33333; }
-}
-
 // Dialogs and small utilities float.
 window-rule {
     match app-id="^org\\.gnome\\.Calculator$"

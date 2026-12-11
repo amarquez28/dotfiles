@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Rebuild this rice on a fresh Fedora 44 install (or re-apply it here).
+# Rebuild this rice on a fresh Fedora install (or re-apply it here).
+# Shared steps plus one host set: "desktop" or "mac" (see scripts/host; override with HOST=mac).
 # Idempotent: safe to run again. Needs sudo for packages and /etc files.
 # Never touches the kernel, NVIDIA driver, bootloader or the Windows disk.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
+HOST="${HOST:-$(scripts/host)}"
+echo ":: host: $HOST"
 
 echo ":: COPRs"
 for c in yalter/niri duxlabs/dms lihaohong/yazi che/nerd-fonts; do
@@ -24,7 +27,7 @@ sudo dnf -y install --exclude='kernel*,*nvidia*,akmod*,kmod-*' \
 
 echo ":: dotfiles"
 git submodule update --init
-stow --no-folding -t "$HOME" bat bin btop dms eza fastfetch fontconfig ghostty gtk niri qt starship wallpapers yazi zsh
+stow --no-folding -t "$HOME" bat bin btop dms eza fastfetch fontconfig ghostty gtk niri qt starship wallpapers yazi zsh "host-$HOST"
 stow -t "$HOME" nvim
 
 echo ":: icon + cursor themes"
@@ -39,11 +42,19 @@ mkdir -p "$HOME/.local/state/dms" "$HOME/Pictures/Screenshots"
   printf '{"wallpaperPath":"%s","isLightMode":false}\n' \
     "$HOME/.local/share/wallpapers/gruvbox/gruvbox-dunes.png" > "$HOME/.local/state/dms/session.json"
 
-echo ":: system files"
-sudo install -Dm644 system/etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json \
-  /etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json
-# This machine serves LM Studio: never suspend (also stops GDM's idle suspend).
-sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+echo ":: system files ($HOST)"
+(cd "system/$HOST" && find etc -type f) | while IFS= read -r f; do
+  sudo install -Dm644 "system/$HOST/$f" "/$f"
+done
+if [ "$HOST" = desktop ]; then
+  # This machine serves LM Studio: never suspend (also stops GDM's idle suspend).
+  sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+else
+  sudo udevadm control --reload
+  # 80% charge limit; asahi-battery saves it and restores it at boot.
+  echo 80 | sudo tee /sys/class/power_supply/macsmc-battery/charge_control_end_threshold >/dev/null
+  echo "   notch: rebuild the initramfs once, see system/mac/etc/modprobe.d/90-notch.conf"
+fi
 
 niri validate
-echo ":: done. Log out, pick 'niri' on the GDM login screen (gear icon)."
+echo ":: done. Log out, pick 'niri' on the login screen."
