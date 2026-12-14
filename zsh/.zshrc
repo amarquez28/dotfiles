@@ -37,6 +37,7 @@ alias lt='eza -T -L2 --icons=auto'
 alias v='nvim'
 alias ssh='ghostty +ssh --'
 alias larp='fastfetch'
+alias lg='lazygit'
 
 # yazi: `y` changes the shell's directory to where you quit yazi.
 y() {
