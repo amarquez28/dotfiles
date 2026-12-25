@@ -15,18 +15,13 @@ HISTSIZE=50000
 SAVEHIST=50000
 setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS SHARE_HISTORY
 
-# ── gruvbox colors for CLI tools ─────────────────────────────────────────
-export BAT_THEME="gruvbox-dark"
+# ── fzf layout (colors come from ~/.config/rice/theme.zsh) ────────────────
 export FZF_DEFAULT_OPTS="\
   --height=50% --layout=reverse --border=rounded --info=inline-right \
-  --prompt='❯ ' --pointer='▌' --marker='┃' \
-  --color=bg+:#3c3836,bg:#1d2021,spinner:#8ec07c,hl:#83a598 \
-  --color=fg:#bdae93,header:#83a598,info:#fabd2f,pointer:#fe8019 \
-  --color=marker:#fe8019,fg+:#ebdbb2,prompt:#fabd2f,hl+:#83a598 \
-  --color=border:#504945,label:#d5c4a1,query:#ebdbb2"
+  --prompt='❯ ' --pointer='▌' --marker='┃'"
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null || eza -T -L2 --icons=always {}'"
 export FZF_ALT_C_OPTS="--preview 'eza -T -L2 --icons=always --color=always {}'"
-# eza reads ~/.config/eza/theme.yml (gruvbox) for its colors.
+# eza reads ~/.config/eza/theme.yml (from the theme-* package) for its colors.
 
 # ── aliases ──────────────────────────────────────────────────────────────
 alias cat='bat'
@@ -83,19 +78,8 @@ eval "$(atuin init zsh)"
 [ -f "$HOME/.config/frecli/hook.zsh" ] && source "$HOME/.config/frecli/hook.zsh"
 
 # ── plugins (Fedora RPMs; syntax highlighting must load last) ────────────
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#665c54"
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-ZSH_HIGHLIGHT_STYLES[command]='fg=#b8bb26'
-ZSH_HIGHLIGHT_STYLES[builtin]='fg=#b8bb26'
-ZSH_HIGHLIGHT_STYLES[alias]='fg=#b8bb26'
-ZSH_HIGHLIGHT_STYLES[function]='fg=#b8bb26'
-ZSH_HIGHLIGHT_STYLES[precommand]='fg=#8ec07c,underline'
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#fb4934'
-ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#fe8019'
-ZSH_HIGHLIGHT_STYLES[path]='fg=#ebdbb2,underline'
-ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#fabd2f'
-ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#fabd2f'
-ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#83a598'
-ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#83a598'
-ZSH_HIGHLIGHT_STYLES[comment]='fg=#928374'
+
+# ── theme: BAT_THEME, fzf + highlight colors (stow package theme-*) ──────
+[ -f "$HOME/.config/rice/theme.zsh" ] && source "$HOME/.config/rice/theme.zsh"

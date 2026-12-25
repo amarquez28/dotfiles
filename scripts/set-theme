@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Switch the whole desktop to another theme, live:  scripts/set-theme mono|gruvbox
+# Saves the choice for this machine, relinks the theme package, merges its DMS settings,
+# reapplies GTK/Qt/icons/cursor, sets the theme's wallpaper and reloads what can reload.
+# Open terminals keep their old shell colors until you start a new shell.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+new="${1:?usage: set-theme <$(ls -d theme-* | sed 's/theme-//' | paste -sd'|')>}"
+[ -d "theme-$new" ] || { echo "no package theme-$new" >&2; exit 1; }
+state="${XDG_STATE_HOME:-$HOME/.local/state}/rice"; mkdir -p "$state"
+echo "$new" > "$state/theme"
+THEME="$new" scripts/relink
+scripts/dms-apply-settings
+if systemctl --user is-active -q niri.service; then
+  systemctl --user restart rice-session-theme.service
+  # shellcheck disable=SC1091
+  . "$HOME/.config/rice/theme.conf"
+  [ -n "${WALLPAPER:-}" ] && [ -f "$WALLPAPER" ] && dms ipc call wallpaper set "$WALLPAPER" >/dev/null || true
+  niri msg action load-config-file >/dev/null 2>&1 || true   # niri also reloads on its own
+  pkill -USR2 -x ghostty 2>/dev/null || true                 # Ghostty reloads its config on SIGUSR2
+fi
+echo ":: theme is now $new (restart apps like Nautilus/Firefox to pick up GTK changes)"

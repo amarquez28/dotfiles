@@ -1,5 +1,5 @@
-# Ghostty — gruvbox dark hard (shared with macOS where it makes sense)
-theme = Gruvbox Dark Hard
+# Ghostty — shared settings. Colors come from theme.ghostty (stow package theme-*).
+config-file = ?theme.ghostty
 
 font-family = "JetBrains Mono"
 font-size = 13
@@ -7,7 +7,7 @@ font-feature = calt
 font-feature = liga
 adjust-cell-height = 8%
 
-# Slight transparency; niri draws a solid gruvbox background behind it.
+# Slight transparency over the wallpaper.
 background-opacity = 0.94
 background-blur = true
 #macos-titlebar-style = hidden
@@ -25,6 +25,3 @@ copy-on-select = clipboard
 confirm-close-surface = false
 shell-integration-features = no-cursor,sudo,title
 
-# Keep selection readable on gruvbox
-selection-background = #504945
-selection-foreground = #ebdbb2

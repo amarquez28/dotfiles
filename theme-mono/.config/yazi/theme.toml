@@ -1,0 +1,122 @@
+# yazi 26.x — mono (hand-written, palette from morhetz/gruvbox)
+# Schema: https://yazi-rs.github.io/schemas/theme.json
+[mgr]
+cwd = { fg = "#9ca399" }
+find_keyword = { fg = "#f4f4f4", italic = true }
+find_position = { fg = "#9d8a7a", bg = "reset", italic = true }
+marker_copied = { fg = "#7b7c65", bg = "#7b7c65" }
+marker_cut = { fg = "#a68c89", bg = "#a68c89" }
+marker_marked = { fg = "#919795", bg = "#919795" }
+marker_selected = { fg = "#f4f4f4", bg = "#f4f4f4" }
+count_copied = { fg = "#0a0a0a", bg = "#7b7c65" }
+count_cut = { fg = "#0a0a0a", bg = "#a68c89" }
+count_selected = { fg = "#0a0a0a", bg = "#f4f4f4" }
+border_symbol = "│"
+border_style = { fg = "#2e2e2e" }
+
+[indicator]
+current = { fg = "#0a0a0a", bg = "#e2e2e2", bold = true }
+parent = { fg = "#e2e2e2", bg = "#1c1c1c" }
+preview = { underline = true }
+padding = { open = "", close = "" }
+
+[tabs]
+active = { fg = "#0a0a0a", bg = "#e2e2e2", bold = true }
+inactive = { fg = "#9e9e9e", bg = "#1c1c1c" }
+
+[mode]
+normal_main = { fg = "#0a0a0a", bg = "#9e9e9e", bold = true }
+normal_alt = { fg = "#9e9e9e", bg = "#1c1c1c" }
+select_main = { fg = "#0a0a0a", bg = "#919795", bold = true }
+select_alt = { fg = "#919795", bg = "#1c1c1c" }
+unset_main = { fg = "#0a0a0a", bg = "#b2a7aa", bold = true }
+unset_alt = { fg = "#b2a7aa", bg = "#1c1c1c" }
+
+[status]
+overall = { fg = "#e2e2e2", bg = "#101010" }
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+progress_label = { fg = "#e2e2e2", bold = true }
+progress_normal = { fg = "#919795", bg = "#1c1c1c" }
+progress_error = { fg = "#a68c89", bg = "#1c1c1c" }
+perm_type = { fg = "#919795" }
+perm_read = { fg = "#f4f4f4" }
+perm_write = { fg = "#a68c89" }
+perm_exec = { fg = "#7b7c65" }
+perm_sep = { fg = "#3d3d3d" }
+
+[input]
+border = { fg = "#e2e2e2" }
+title = {}
+value = {}
+selected = { reversed = true }
+
+[pick]
+border = { fg = "#919795" }
+active = { fg = "#b2a7aa" }
+inactive = {}
+
+[confirm]
+border = { fg = "#919795" }
+title = { fg = "#919795" }
+body = {}
+list = {}
+btn_yes = { reversed = true }
+btn_no = {}
+
+[cmp]
+border = { fg = "#919795" }
+
+[tasks]
+border = { fg = "#919795" }
+title = {}
+hovered = { underline = true }
+
+[which]
+mask = { bg = "#101010" }
+cand = { fg = "#9ca399" }
+rest = { fg = "#7a7a7a" }
+desc = { fg = "#b2a7aa" }
+separator = "  "
+separator_style = { fg = "#3d3d3d" }
+
+[help]
+border = { fg = "#919795" }
+chord = { fg = "#7b7c65" }
+action = { fg = "#b2a7aa" }
+hovered = { reversed = true, bold = true }
+
+[notify]
+title_info = { fg = "#7b7c65" }
+title_warn = { fg = "#f4f4f4" }
+title_error = { fg = "#a68c89" }
+
+[filetype]
+rules = [
+  { mime = "**/image/*", fg = "#f4f4f4" },
+  { mime = "**/{audio,video}/*", fg = "#b2a7aa" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#9d8a7a" },
+  { mime = "**/application/{pdf,doc,rtf}", fg = "#9ca399" },
+  { url = "*", is = "orphan", fg = "#a68c89" },
+  { url = "*", is = "exec", fg = "#f4f4f4", bold = true },
+  { url = "*/", fg = "#c4c4c4", bold = true },
+]
+
+[icon]
+prepend_dirs = [
+  { name = ".config", text = "\ue5fc", fg = "#9e9e9e" },
+  { name = ".git", text = "\ue5fb", fg = "#9e9e9e" },
+  { name = "Desktop", text = "\uf108", fg = "#9e9e9e" },
+  { name = "Documents", text = "\uf401", fg = "#9e9e9e" },
+  { name = "Downloads", text = "\uf498", fg = "#9e9e9e" },
+  { name = "Music", text = "\uf025", fg = "#9e9e9e" },
+  { name = "Pictures", text = "\ue244", fg = "#9e9e9e" },
+  { name = "Public", text = "\uf42b", fg = "#9e9e9e" },
+  { name = "Templates", text = "\ue5ff", fg = "#9e9e9e" },
+  { name = "Videos", text = "\uf447", fg = "#9e9e9e" },
+]
+prepend_conds = [
+  { if = "dir & hovered", text = "\ue5fe", fg = "#0a0a0a" },
+  { if = "dir", text = "\ue5ff", fg = "#9e9e9e" },
+]
+

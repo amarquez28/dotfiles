@@ -1,0 +1,4 @@
+# Theme: gruvbox dark (hard)
+theme = Gruvbox Dark Hard
+selection-background = #504945
+selection-foreground = #ebdbb2

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Print which theme-* package this machine uses.
+# Order: $RICE_THEME, then the choice saved by scripts/set-theme, then the host default
+# (desktop: mono, mac: gruvbox).
+here="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+saved="${XDG_STATE_HOME:-$HOME/.local/state}/rice/theme"
+if [ -n "${RICE_THEME:-}" ]; then echo "$RICE_THEME"
+elif [ -s "$saved" ]; then cat "$saved"
+else case "$("$here/scripts/host")" in desktop) echo mono ;; *) echo gruvbox ;; esac
+fi

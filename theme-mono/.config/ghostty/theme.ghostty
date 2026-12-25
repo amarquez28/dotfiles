@@ -1,0 +1,25 @@
+# Theme: mono (black & white). Greys carry the structure; the six hues are kept
+# but nearly desaturated so diffs, errors and git status stay readable.
+background = #0a0a0a
+foreground = #d6d6d6
+cursor-color = #f4f4f4
+cursor-text = #0a0a0a
+selection-background = #3a3a3a
+selection-foreground = #f4f4f4
+
+palette = 0=#1c1c1c
+palette = 1=#c27070
+palette = 2=#93a88b
+palette = 3=#c2b490
+palette = 4=#8f9db0
+palette = 5=#a898b0
+palette = 6=#8fa8a3
+palette = 7=#bdbdbd
+palette = 8=#4e4e4e
+palette = 9=#d49090
+palette = 10=#adc0a6
+palette = 11=#d6cbab
+palette = 12=#aab6c6
+palette = 13=#bfb2c6
+palette = 14=#aac0bb
+palette = 15=#f4f4f4

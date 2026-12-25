@@ -1,0 +1,38 @@
+// Theme: mono (black & white). Colors only; layout lives in config.kdl.
+layout {
+    focus-ring {
+        active-color   "#e2e2e2"   // near-white
+        inactive-color "#262626"
+        urgent-color   "#c27070"   // muted red
+    }
+    shadow {
+        color "#000000a8"
+        inactive-color "#00000070"
+    }
+    tab-indicator {
+        active-color   "#e2e2e2"
+        inactive-color "#3d3d3d"
+        urgent-color   "#c27070"
+    }
+    insert-hint {
+        color "#ffffff33"
+    }
+}
+
+overview {
+    backdrop-color "#000000"
+    workspace-shadow {
+        color "#00000090"
+    }
+}
+
+recent-windows {
+    highlight {
+        active-color "#e2e2e2"
+        urgent-color "#c27070"
+    }
+}
+
+cursor {
+    xcursor-theme "Adwaita"
+}

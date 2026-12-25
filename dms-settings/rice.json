@@ -1,12 +1,11 @@
 {
   "currentThemeName": "custom",
-  "customThemeFile": "~/.config/dms/themes/gruvbox.json",
+  "customThemeFile": "~/.config/dms/themes/rice.json",
   "runDmsMatugenTemplates": false,
   "runUserMatugenTemplates": false,
   "fontFamily": "Inter",
   "monoFontFamily": "JetBrains Mono",
   "fontWeight": 500,
-  "iconThemeDark": "Gruvbox-Plus-Dark",
   "lockBeforeSuspend": true,
   "loginctlLockIntegration": true,
   "fadeToLockEnabled": true,

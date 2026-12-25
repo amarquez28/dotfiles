@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# (Re)link every stow package for this host and theme, after removing symlinks that point
+# into ~/dotfiles but no longer resolve (files that moved or were deleted in the repo).
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+HOST="${HOST:-$(scripts/host)}"; THEME="${THEME:-$(scripts/theme)}"
+# Directories the packages link into (depth 3 below $HOME, e.g. .config/niri/rice),
+# so the scan never walks big trees like ~/.local/share/containers.
+mapfile -t roots < <(for p in */; do find "$p" -mindepth 1 -maxdepth 3 -type d; done 2>/dev/null \
+  | cut -d/ -f2- | sort -u | sed "s|^|$HOME/|" | while read -r d; do [ -d "$d" ] && echo "$d"; done)
+find "$HOME" -maxdepth 1 -xtype l -lname '*dotfiles/*' -print -delete 2>/dev/null || true
+for d in "${roots[@]}"; do
+  find "$d" -maxdepth 1 -xtype l -lname '*dotfiles/*' -print -delete 2>/dev/null || true
+done
+# Only one theme-* package may be stowed at a time.
+for t in theme-*; do
+  [ "$t" = "theme-$THEME" ] || stow -D --no-folding -t "$HOME" "$t" 2>/dev/null || true
+done
+stow --no-folding -t "$HOME" -R bat bin btop dms fontconfig ghostty niri qt wallpapers zsh "host-$HOST" "theme-$THEME"
+[ -e "$HOME/.config/nvim" ] || stow -t "$HOME" nvim
+echo ":: linked host-$HOST + theme-$THEME"

@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Derive a theme-mono file from its theme-gruvbox counterpart by rewriting colors.
+
+  scripts/mono-from-gruvbox theme-gruvbox/.config/eza/theme.yml theme-mono/.config/eza/theme.yml
+
+Rules (keeps the two themes in step when the gruvbox one changes):
+  * gruvbox greys/browns (backgrounds, foregrounds) -> neutral greys, darker overall,
+    so the background reads as black;
+  * the gruvbox accent yellow -> white;
+  * every other hue keeps its hue and lightness but loses ~85% of its saturation,
+    so errors, git changes, diffs stay distinguishable while the result reads B&W.
+Hex colors (#rgb not used in these files; #rrggbb and #rrggbbaa) are rewritten in place,
+keeping any alpha suffix and the original letter case style.
+"""
+import colorsys
+import re
+import sys
+
+# gruvbox tone -> mono tone
+TONES = {
+    "141617": "000000", "1d2021": "0a0a0a", "282828": "101010", "2b2a29": "131313",
+    "32302f": "161616", "3c3836": "1c1c1c", "504945": "2e2e2e", "665c54": "3d3d3d",
+    "7c6f64": "5c5c5c", "928374": "7a7a7a", "a89984": "9e9e9e", "bdae93": "b0b0b0",
+    "d5c4a1": "c4c4c4", "ebdbb2": "e2e2e2", "fbf1c7": "f4f4f4", "f2e5bc": "e8e8e8",
+    "f9f5d7": "f4f4f4",
+    # accent: yellow becomes white
+    "d79921": "e2e2e2", "fabd2f": "f4f4f4", "b57614": "c4c4c4",
+}
+KEEP_SATURATION = 0.15
+
+
+def mono(hex6: str) -> str:
+    h = hex6.lower()
+    if h in TONES:
+        return TONES[h]
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hue, light, sat = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(hue, light, sat * KEEP_SATURATION)
+    return "".join(f"{round(c * 255):02x}" for c in (r, g, b))
+
+
+def convert(text: str) -> str:
+    def repl(m: re.Match) -> str:
+        body, alpha = m.group(1), m.group(2) or ""
+        out = mono(body)
+        if body.isupper():
+            out = out.upper()
+        return "#" + out + alpha
+    return re.sub(r"#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?\b", repl, text)
+
+
+if __name__ == "__main__":
+    src, dst = sys.argv[1], sys.argv[2]
+    text = open(src, encoding="utf-8").read()
+    text = text.replace("gruvbox dark (hard)", "mono (black & white)")
+    text = text.replace("gruvbox dark", "mono").replace("Gruvbox", "Mono")
+    with open(dst, "w", encoding="utf-8") as f:
+        f.write(convert(text))

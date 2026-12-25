@@ -2,18 +2,21 @@
 # Merge the rice's fixed DMS settings into ~/.config/dms/settings.json.
 # DMS rewrites settings.json atomically, so it can't be a stow symlink;
 # this script is the source of truth for the keys in dms-settings/rice.json
-# plus dms-settings/host-<machine>.json (idle timers, bar layout).
+# plus dms-settings/host-<machine>.json (idle timers, bar layout)
+# plus dms-settings/theme-<theme>.json (icon theme, cursor).
 # "~" in values is expanded to $HOME. DMS reloads the file when it changes.
 set -euo pipefail
 here="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 seed="$here/dms-settings/rice.json"
 hostseed="$here/dms-settings/host-$("$here/scripts/host").json"
+themeseed="$here/dms-settings/theme-$("$here/scripts/theme").json"
+[ -f "$themeseed" ] || { themeseed="$(mktemp)"; echo "{}" > "$themeseed"; }
 dst="${XDG_CONFIG_HOME:-$HOME/.config}/dms/settings.json"
 mkdir -p "$(dirname "$dst")"
 [ -s "$dst" ] || echo '{}' > "$dst"
 tmp="$(mktemp)"
 jq --arg home "$HOME" -s '
-  ((.[1] * .[2]) | with_entries(if (.value|type)=="string" then .value |= sub("^~"; $home) else . end)) as $seed
-  | .[0] * $seed' "$dst" "$seed" "$hostseed" > "$tmp"
+  ((.[1] * .[2] * .[3]) | with_entries(if (.value|type)=="string" then .value |= sub("^~"; $home) else . end)) as $seed
+  | .[0] * $seed' "$dst" "$seed" "$hostseed" "$themeseed" > "$tmp"
 mv "$tmp" "$dst"
-echo "Applied $(jq -s '.[0] * .[1] | length' "$seed" "$hostseed") keys from $seed + $(basename "$hostseed") -> $dst"
+echo "Applied $(jq -s '.[0] * .[1] * .[2] | length' "$seed" "$hostseed" "$themeseed") keys from $(basename "$seed") + $(basename "$hostseed") + $(basename "$themeseed") -> $dst"

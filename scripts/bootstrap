@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Rebuild this rice on a fresh Fedora install (or re-apply it here).
-# Shared steps plus one host set: "desktop" or "mac" (see scripts/host; override with HOST=mac).
+# Shared steps plus one host set ("desktop" or "mac", see scripts/host; override with HOST=mac)
+# and one theme ("mono" or "gruvbox", see scripts/theme; override with THEME=gruvbox).
 # Idempotent: safe to run again. Needs sudo for packages and /etc files.
 # Never touches the kernel, NVIDIA driver, bootloader or the Windows disk.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 HOST="${HOST:-$(scripts/host)}"
-echo ":: host: $HOST"
+THEME="${THEME:-$(scripts/theme)}"
+echo ":: host: $HOST, theme: $THEME"
 
 echo ":: COPRs"
 for c in yalter/niri duxlabs/dms lihaohong/yazi che/nerd-fonts; do
@@ -27,8 +29,7 @@ sudo dnf -y install --exclude='kernel*,*nvidia*,akmod*,kmod-*' \
 
 echo ":: dotfiles"
 git submodule update --init
-stow --no-folding -t "$HOME" bat bin btop dms eza fastfetch fontconfig ghostty gtk niri qt starship wallpapers yazi zsh "host-$HOST"
-stow -t "$HOME" nvim
+HOST="$HOST" THEME="$THEME" scripts/relink
 
 echo ":: icon + cursor themes"
 ./scripts/install-themes
@@ -38,9 +39,10 @@ systemctl --user add-wants niri.service dms.service
 systemctl --user add-wants niri.service rice-session-theme.service
 ./scripts/dms-apply-settings
 mkdir -p "$HOME/.local/state/dms" "$HOME/Pictures/Screenshots"
+# shellcheck disable=SC1091
+. "$HOME/.config/rice/theme.conf"
 [ -s "$HOME/.local/state/dms/session.json" ] || \
-  printf '{"wallpaperPath":"%s","isLightMode":false}\n' \
-    "$HOME/.local/share/wallpapers/gruvbox/gruvbox-dunes.png" > "$HOME/.local/state/dms/session.json"
+  printf '{"wallpaperPath":"%s","isLightMode":false}\n' "$WALLPAPER" > "$HOME/.local/state/dms/session.json"
 
 echo ":: system files ($HOST)"
 (cd "system/$HOST" && find etc -type f) | while IFS= read -r f; do

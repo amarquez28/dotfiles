@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Copy a directory of SVG icons with every color turned to grey (same lightness).
+
+  desaturate-svg-dir SRC_DIR DST_DIR
+
+Regular files are rewritten. Symlinks to a file in the same directory are recreated, so they
+point at the greyed copy; symlinks into other directories become greyed copies of their target. Used by scripts/install-themes for Papirus-Mono-Dark.
+"""
+import colorsys
+import os
+import re
+import sys
+
+HEX = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
+
+
+def grey(m: re.Match) -> str:
+    h = m.group(1)
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    _, light, _ = colorsys.rgb_to_hls(r, g, b)
+    v = round(light * 255)
+    return f"#{v:02x}{v:02x}{v:02x}"
+
+
+src, dst = sys.argv[1], sys.argv[2]
+os.makedirs(dst, exist_ok=True)
+for name in os.listdir(src):
+    if not name.endswith(".svg"):
+        continue
+    s, d = os.path.join(src, name), os.path.join(dst, name)
+    if os.path.lexists(d):
+        os.remove(d)
+    if os.path.islink(s) and "/" not in os.readlink(s):
+        os.symlink(os.readlink(s), d)          # same-dir alias: point at our grey copy
+    elif os.path.isfile(s):                    # real file, or a link into another dir
+        s = os.path.realpath(s)
+        with open(s, encoding="utf-8", errors="surrogateescape") as f:
+            text = f.read()
+        with open(d, "w", encoding="utf-8", errors="surrogateescape") as f:
+            f.write(HEX.sub(grey, text))

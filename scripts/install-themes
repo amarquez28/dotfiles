@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Install the gruvbox icon and cursor themes into ~/.local/share/icons.
+# Install the icon and cursor themes into ~/.local/share/icons:
+#   gruvbox: Gruvbox Plus icons + Capitaine gruvbox cursor (GitHub releases, no RPMs exist)
+#   mono:    Papirus-Mono-Dark, a small overlay on the papirus-icon-theme RPM: grey folders
+#            and grey file-type icons (app icons keep their colors)
 # Neither has an RPM in Fedora, RPM Fusion or a maintained COPR, so they come
 # from upstream GitHub releases, pinned here. Re-run to update after bumping a version.
 #   Icons:  Gruvbox Plus (SylEleuth/gruvbox-plus-icon-pack), GPL-3.0
@@ -8,6 +11,7 @@ set -euo pipefail
 
 ICONS_VERSION="v6.7.0"
 FOLDER_COLOR="gold"   # matches the gruvbox yellow accent #d79921
+MONO_FOLDER_COLOR="grey"   # Papirus folder variant for the mono theme (grey, black, white…)
 CURSOR_VERSION="r5"
 
 dest="$HOME/.local/share/icons"
@@ -55,4 +59,39 @@ echo ":: folder color: $FOLDER_COLOR"
 )
 
 gtk-update-icon-cache -qf "$dest/Gruvbox-Plus-Dark" 2>/dev/null || true
+
+# Papirus-Mono-Dark: inherits Papirus-Dark; only its places/ icons are replaced, by
+# symlinks to Papirus's own -$MONO_FOLDER_COLOR variants (same idea as papirus-folders,
+# but per user, so dnf updates to /usr/share/icons are left alone).
+echo ":: Papirus-Mono-Dark ($MONO_FOLDER_COLOR folders)"
+papirus=/usr/share/icons/Papirus
+mono="$dest/Papirus-Mono-Dark"
+rm -rf "${mono:?}"; mkdir -p "$mono"
+dirs=()
+for pd in "$papirus"/*/places; do
+  [ -L "$pd" ] && continue                      # 96x96, 128x128 are aliases of other sizes
+  sz="$(basename "$(dirname "$pd")")"           # e.g. 48x48 or 48x48@2x
+  mkdir -p "$mono/$sz/places"
+  for f in "$pd"/*-"$MONO_FOLDER_COLOR"*.svg; do
+    [ -e "$f" ] || continue
+    n="$(basename "$f")"; ln -s "$f" "$mono/$sz/places/${n/-$MONO_FOLDER_COLOR/}"
+  done
+  dirs+=("$sz/places")
+  # File-type icons: grey copies, so archives/images/documents don't break the B&W look.
+  if [ -d "$papirus/$sz/mimetypes" ] && [ ! -L "$papirus/$sz/mimetypes" ]; then
+    "$(dirname "$(readlink -f "$0")")/desaturate-svg-dir" "$papirus/$sz/mimetypes" "$mono/$sz/mimetypes"
+    dirs+=("$sz/mimetypes")
+  fi
+done
+{
+  printf '[Icon Theme]\nName=Papirus Mono Dark\nComment=Papirus-Dark with %s folders (rice)\n' "$MONO_FOLDER_COLOR"
+  printf 'Inherits=Papirus-Dark,breeze-dark,hicolor\nDirectories=%s\n' "$(IFS=,; echo "${dirs[*]}")"
+  for d in "${dirs[@]}"; do
+    sz="${d%%/*}"; base="${sz%%@*}"; px="${base%%x*}"; scale=1
+    case "$sz" in *@2x) scale=2 ;; esac
+    ctx=Places; [ "${d#*/}" = mimetypes ] && ctx=MimeTypes
+    printf '\n[%s]\nContext=%s\nSize=%s\nScale=%s\nType=Fixed\n' "$d" "$ctx" "$px" "$scale"
+  done
+} > "$mono/index.theme"
+gtk-update-icon-cache -qf "$mono" 2>/dev/null || true
 echo ":: done"

@@ -1,0 +1,38 @@
+// Theme: gruvbox dark (hard). Colors only; layout lives in config.kdl.
+layout {
+    focus-ring {
+        active-color   "#d79921"   // yellow
+        inactive-color "#504945"   // bg2
+        urgent-color   "#fb4934"   // bright red
+    }
+    shadow {
+        color "#0000007a"
+        inactive-color "#00000050"
+    }
+    tab-indicator {
+        active-color   "#d79921"
+        inactive-color "#665c54"
+        urgent-color   "#fb4934"
+    }
+    insert-hint {
+        color "#d7992166"
+    }
+}
+
+overview {
+    backdrop-color "#141617"
+    workspace-shadow {
+        color "#00000060"
+    }
+}
+
+recent-windows {
+    highlight {
+        active-color "#d79921"
+        urgent-color "#fb4934"
+    }
+}
+
+cursor {
+    xcursor-theme "Capitaine Cursors (Gruvbox)"
+}
