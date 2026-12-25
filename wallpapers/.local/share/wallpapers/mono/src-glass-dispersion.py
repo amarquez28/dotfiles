@@ -29,11 +29,13 @@ ap.add_argument("--out", default="glass-dispersion.png")
 ap.add_argument("--width", type=int, default=3440)
 ap.add_argument("--height", type=int, default=1440)
 ap.add_argument("--scale", type=float, default=1.0, help="resolution scale for previews")
-ap.add_argument("--samples", type=int, default=768)
-ap.add_argument("--ior", type=float, default=1.36, help="IOR at the red end of the spectrum")
+ap.add_argument("--samples", type=int, default=2048)
+ap.add_argument("--ior", type=float, default=1.5, help="glass IOR (layered fallback: at the red end)")
+ap.add_argument("--abbe", type=float, default=4.0,
+                help="native dispersion as an Abbe number: lower = more rainbow (crown glass ~60)")
 ap.add_argument("--dispersion", type=float, default=0.10,
                 help="IOR spread from red to violet (real glass ~0.02; exaggerated)")
-ap.add_argument("--light", type=float, default=3.5, help="strength of the lights behind the glass")
+ap.add_argument("--light", type=float, default=5.0, help="strength of the lights behind the glass")
 ap.add_argument("--glow", type=float, default=0.0,
                 help="soft backlight, as a fraction of --light (higher = milkier glass)")
 ap.add_argument("--line-width", type=float, default=0.22,
@@ -43,8 +45,9 @@ ap.add_argument("--balance", default="1.12,1.0,1.36",
 ap.add_argument("--lights", default="glow,lines,top,low",
                 help="which light groups to use (for finding where a highlight comes from)")
 ap.add_argument("--line1", default="1.0,-0.6,-35,8", help="x,z,tilt,length of the second line light")
-ap.add_argument("--view", default="Standard")
-ap.add_argument("--exposure", type=float, default=0.0)
+ap.add_argument("--tint", default="1,1,1", help="r,g,b color of the lights")
+ap.add_argument("--exposure", type=float, default=0.0, help="stops, applied in finish()")
+ap.add_argument("--no-white-balance", dest="white_balance", action="store_false")
 ap.add_argument("--cpu", action="store_true", help="never use the GPU")
 args = ap.parse_args(argv)
 
@@ -70,12 +73,7 @@ cy.blur_glossy = 0.0
 scene.render.resolution_x = args.width
 scene.render.resolution_y = args.height
 scene.render.resolution_percentage = max(1, round(args.scale * 100))
-scene.render.image_settings.file_format = "PNG"
-scene.render.image_settings.color_depth = "16"
-scene.render.image_settings.compression = 90
-# Standard keeps the dispersion fringes saturated; AgX washes bright colors toward white.
-scene.view_settings.view_transform = args.view
-scene.view_settings.exposure = args.exposure
+# Output is linear EXR, finished by finish() below; no view transform is involved.
 
 if not args.cpu:
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -189,10 +187,31 @@ def spectral_bands(n: int):
     return [tuple(c[k] / sums[k] * BALANCE[k] for k in range(3)) for c in cols]
 
 
-def make_glass():
-    """One glass layer per slice of the spectrum, each passing only its color, with the
-    IOR rising toward violet. Where every slice bends alike the light stays white; at
-    edges it fans into a rainbow."""
+def make_glass_native():
+    """Clear glass with Cycles' own spectral dispersion (Principled BSDF, Blender 5.3+).
+    Returns None when this Blender doesn't have it."""
+    mat = bpy.data.materials.new("glass")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None or "Transmission Dispersion Abbe Number" not in bsdf.inputs:
+        bpy.data.materials.remove(mat)
+        return None
+    bsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Roughness"].default_value = 0.0
+    bsdf.inputs["IOR"].default_value = args.ior
+    bsdf.inputs["Transmission Weight"].default_value = 1.0
+    bsdf.inputs["Transmission Dispersion Abbe Number"].default_value = args.abbe
+    bsdf.inputs["Transmission Dispersion Scale"].default_value = 1.0
+    print(f"native dispersion: IOR {args.ior}, Abbe number {args.abbe}")
+    return mat
+
+
+def make_glass_layered():
+    """Fallback for builds without native dispersion (Fedora's Blender 5.2): one glass
+    layer per slice of the spectrum, each passing only its color, with the IOR rising
+    toward violet. Cruder: thick glass traps the high-IOR layers, which tints it."""
     mat = bpy.data.materials.new("glass")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -216,10 +235,13 @@ def make_glass():
     return mat
 
 
-ribbon.data.materials.append(make_glass())
+ribbon.data.materials.append(make_glass_native() or make_glass_layered())
 
 
 # ---------------------------------------------------------------- hidden lights
+TINT = tuple(float(v) for v in args.tint.split(","))
+
+
 def panel(name, location, rotation, size, strength):
     """Emissive plane that camera rays can't see; light through/off the glass can."""
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=location, rotation=rotation)
@@ -236,6 +258,7 @@ def panel(name, location, rotation, size, strength):
     o = t.nodes.new("ShaderNodeOutputMaterial")
     e = t.nodes.new("ShaderNodeEmission")
     e.inputs["Strength"].default_value = strength
+    e.inputs["Color"].default_value = (*TINT, 1.0)
     t.links.new(e.outputs["Emission"], o.inputs["Surface"])
     ob.data.materials.append(mat)
     return ob, t, e
@@ -271,7 +294,55 @@ if "top" in args.lights:
 if "low" in args.lights:
     panel("low_strip", (6.5, 1.0, -4.0), (math.radians(60), math.radians(-30), 0), (8, 0.6), 30.0)
 
-# ---------------------------------------------------------------- render
-scene.render.filepath = args.out
+# ---------------------------------------------------------------- render + finish
+def finish(exr_path: str, png_path: str) -> None:
+    """Linear EXR -> white-balanced sRGB PNG.
+
+    Cycles' spectral dispersion comes out short on blue (measured on this scene: blue at
+    ~0.76x green in display values with any Abbe number, exactly neutral without
+    dispersion). Correct it in linear light, before anything clips, with a gray-world
+    balance (median) over the visible glass. Then roll highlights off toward white instead of
+    clipping each channel on its own, which is what turns bright clear glass yellow.
+    """
+    import numpy as np
+
+    img = bpy.data.images.load(exr_path)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3]
+    px *= 2.0 ** args.exposure
+    if args.white_balance:
+        peak = px.max(axis=2)
+        glass = px[(peak > 0.02) & (peak < 1.0)]
+        if len(glass) > 1000:
+            # median, not mean: the rainbow fringes are meant to be colored and would
+            # pull a mean; most glass pixels should come out neutral
+            mid = np.median(glass, axis=0)
+            gains = mid[1] / np.maximum(mid, 1e-6)
+            px *= gains
+            print(f"white balance gains r,g,b = {gains.round(3).tolist()}")
+    # highlight rolloff: blend toward white as the brightest channel passes 1
+    peak = px.max(axis=2, keepdims=True)
+    over = np.clip((peak - 1.0) / 1.5, 0.0, 1.0)
+    px = np.minimum(px, 1.0) * (1 - over) + over
+    # sRGB encode, with a little noise so the dark gradients don't band in 8 bits
+    srgb = np.where(px <= 0.0031308, 12.92 * px, 1.055 * np.power(np.maximum(px, 0), 1 / 2.4) - 0.055)
+    srgb += (np.random.default_rng(1).random(srgb.shape, dtype=np.float32) - 0.5) / 255.0
+    out = np.concatenate([np.clip(srgb, 0, 1), np.ones((h, w, 1), np.float32)], axis=2)
+    res = bpy.data.images.new("final", w, h, alpha=False, float_buffer=False)
+    res.colorspace_settings.name = "Non-Color"   # values are already sRGB-encoded
+    res.pixels[:] = out.ravel()
+    res.filepath_raw = png_path
+    res.file_format = "PNG"
+    res.save()
+
+
+exr = args.out + ".exr"
+scene.render.image_settings.file_format = "OPEN_EXR"
+scene.render.image_settings.color_depth = "32"
+scene.render.image_settings.exr_codec = "ZIP"
+scene.render.filepath = exr
 bpy.ops.render.render(write_still=True)
+finish(exr, args.out)
+import os
+os.remove(exr)
 print(f"wrote {args.out}")

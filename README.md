@@ -64,9 +64,11 @@ directly rather than regenerating. For more or less color in the terminal, edit 
 `theme-mono/.config/ghostty/theme.ghostty` (1–6 and 9–14 are the hues).
 
 **The wallpaper** is a Cycles render: `wallpapers/.local/share/wallpapers/mono/src-glass-dispersion.py`.
-`scripts/render-glass-wallpaper` re-renders it (needs `dnf install blender`; about 10 minutes on the CPU, as
-Fedora's Blender has no CUDA/OptiX). Options such as `--dispersion`, `--light`, `--samples` and `--scale 0.25`
-for a quick preview are documented in the script.
+`scripts/render-glass-wallpaper` re-renders it (options like `--abbe`, `--light`, `--samples`, `--scale 0.25`
+for a quick look are documented in the script). Use the official blender.org build, unpacked in
+`~/.local/opt/blender` and linked as `~/.local/bin/blender`: it renders on the RTX 5080 with OptiX (about 30 s) and
+has native spectral dispersion (5.3+). Fedora's `blender` RPM is CPU-only and falls back to a cruder layered glass.
+Cycles' dispersion comes out short on blue, so the script saves a linear EXR and white-balances it before encoding.
 
 ## Falling back to COSMIC
 Log out (Mod+X → Log out, or Mod+Ctrl+Shift+Q), click your user on the GDM screen, then the **gear icon**

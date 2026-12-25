@@ -93,7 +93,8 @@ The kernel cmdline mounts the subvolume by name (`rootflags=subvol=root`), so no
 - [x] Removed `/etc/sudoers.d/99-claude-temp`.
 - [x] 2026-12-25: mono (black & white) theme for the desktop. The look moved into `theme-gruvbox` /
   `theme-mono` packages (MacBook stays gruvbox); `scripts/set-theme` switches live. Papirus-Mono-Dark icon overlay,
-  lackluster in Neovim, glass-dispersion wallpaper rendered with Blender (`scripts/render-glass-wallpaper`).
+  lackluster in Neovim, glass-dispersion wallpaper rendered with Blender (`scripts/render-glass-wallpaper`;
+  official Blender 5.3 in ~/.local/opt/blender, GPU/OptiX, native dispersion + white balance).
   Open question from you: whether the terminal hues need more or less color (Ghostty palette in theme-mono).
 
 ## Next
