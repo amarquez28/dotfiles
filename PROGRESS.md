@@ -91,14 +91,18 @@ The kernel cmdline mounts the subvolume by name (`rootflags=subvol=root`), so no
   `hovered` -> `[indicator]`, `**/` mime prefixes, renamed help/confirm keys); folder icons made gruvbox.
 - [x] README.md with screenshot, fallback and update instructions. Final commit.
 - [x] Removed `/etc/sudoers.d/99-claude-temp`.
+- [x] 2026-12-25: mono (black & white) theme for the desktop. The look moved into `theme-gruvbox` /
+  `theme-mono` packages (MacBook stays gruvbox); `scripts/set-theme` switches live. Papirus-Mono-Dark icon overlay,
+  lackluster in Neovim, glass-dispersion wallpaper rendered with Blender (`scripts/render-glass-wallpaper`).
+  Open question from you: whether the terminal hues need more or less color (Ghostty palette in theme-mono).
 
 ## Next
 Nothing outstanding. Ideas if you want more later: a matching GDM/greeter theme (DMS has `dms-greeter`),
-Firefox gruvbox theme, Kvantum for Qt apps that ignore qt5ct palettes.
+Firefox theme to match, Kvantum for Qt apps that ignore qt5ct palettes.
 
 ## Known issues / notes
 - COSMIC and the rice share GTK/Qt config files and gsettings. Each niri login runs `rice-session-theme`
-  to apply gruvbox; COSMIC applies its own theme when you log into COSMIC.
+  to apply the rice theme; COSMIC applies its own theme when you log into COSMIC.
 - DMS writes its own `settings.json`, so it can't be a stow symlink. The fixed keys live in
   `dms-settings/rice.json`; apply them with `scripts/dms-apply-settings`.
 - VRR is `on-demand`: active only for games/mpv windows (rules in `rice/rules.kdl`). Switch to always-on by

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Render the mono theme's wallpaper with Blender (dnf install blender), then save an
+# 8-bit PNG next to its source.   scripts/render-glass-wallpaper [extra script args]
+# e.g. a quick look: scripts/render-glass-wallpaper --scale 0.25 --samples 128
+# Fedora's Blender renders on the CPU only (no CUDA/OptiX). THREADS=8 caps it, for a quieter (slower) render;
+# BLENDER=/path/to/blender uses another build, e.g. blender.org's, which can use the GPU.
+#
+# Fedora's Blender 5.2 ships an OCIO 2.5 config that its OCIO 2.4 library refuses, so this
+# renders with a copy of the config marked 2.4 (the parts it needs load fine).
+set -euo pipefail
+dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)/wallpapers/.local/share/wallpapers/mono"
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+cfg=/usr/share/blender/*/datafiles/colormanagement
+cp -r $cfg "$work/ocio"
+sed -i 's/^ocio_profile_version: 2\.5/ocio_profile_version: 2.4/' "$work/ocio/config.ocio"
+OCIO="$work/ocio/config.ocio" "${BLENDER:-blender}" -b -t "${THREADS:-0}" -P "$dir/src-glass-dispersion.py" -- --out "$work/render.png" "$@" 2>&1 \
+  | grep -vE 'OpenColorIO Warning|DeprecationWarning' | grep -E 'rendering on|no GPU|wrote|Error|Traceback' || true
+[ -f "$work/render.png" ] || { echo "render failed" >&2; exit 1; }
+magick "$work/render.png" -depth 8 "$dir/glass-dispersion.png"
+echo ":: $dir/glass-dispersion.png"
