@@ -63,12 +63,14 @@ and then tuned by hand (Ghostty palette, btop, zsh highlighting, starship ramp, 
 directly rather than regenerating. For more or less color in the terminal, edit the `palette = N=` lines in
 `theme-mono/.config/ghostty/theme.ghostty` (1–6 and 9–14 are the hues).
 
-**The wallpaper** is a Cycles render: `wallpapers/.local/share/wallpapers/mono/src-glass-dispersion.py`.
-`scripts/render-glass-wallpaper` re-renders it (options like `--abbe`, `--light`, `--samples`, `--scale 0.25`
-for a quick look are documented in the script). Use the official blender.org build, unpacked in
-`~/.local/opt/blender` and linked as `~/.local/bin/blender`: it renders on the RTX 5080 with OptiX (about 30 s) and
-has native spectral dispersion (5.3+). Fedora's `blender` RPM is CPU-only and falls back to a cruder layered glass.
-Cycles' dispersion comes out short on blue, so the script saves a linear EXR and white-balances it before encoding.
+**The wallpaper** is a path-traced 3D scene (Blender Cycles): a thick glass ribbon lit only by light panels the
+camera can't see, with native spectral dispersion. Source: `wallpapers/.local/share/wallpapers/mono/src-glass-dispersion.py`.
+`scripts/render-glass-wallpaper` re-renders it in about 2 minutes on the RTX 5080: 4096 samples per pixel,
+supersampled 2x (rendered at 6880x2880, averaged down to 3440x1440 for sharper edges), denoised on the GPU, then
+white-balanced (Cycles' dispersion comes out short on blue). For a quick look that leaves the wallpaper alone:
+`OUT=/tmp/preview.png scripts/render-glass-wallpaper --scale 0.25 --samples 256 --supersample 1`.
+Needs the official blender.org build (5.3+) in `~/.local/opt/blender`, linked as `~/.local/bin/blender`; Fedora's
+RPM has no GPU rendering or native dispersion.
 
 ## Falling back to COSMIC
 Log out (Mod+X → Log out, or Mod+Ctrl+Shift+Q), click your user on the GDM screen, then the **gear icon**

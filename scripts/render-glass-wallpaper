@@ -1,28 +1,17 @@
 #!/usr/bin/env bash
-# Render the mono theme's wallpaper with Blender, then save an 8-bit PNG next to its source.
-#   scripts/render-glass-wallpaper [extra script args]
-#   e.g. a quick look: scripts/render-glass-wallpaper --scale 0.25 --samples 128
-#
-# Blender: the official build in ~/.local/opt/blender (~/.local/bin/blender), which renders
-# on the RTX 5080 with OptiX and has native spectral dispersion (5.3+). BLENDER=/path picks
-# another build. Fedora's RPM (dnf install blender) works too, but only on the CPU and with
-# the cruder layered dispersion; THREADS=8 caps its CPU use.
+# Render the mono theme's wallpaper, then save it next to its source.
+#   scripts/render-glass-wallpaper [script args]      (~2 min on the RTX 5080)
+#   quick look, without touching the wallpaper:
+#     OUT=/tmp/preview.png scripts/render-glass-wallpaper --scale 0.25 --samples 256 --supersample 1
+# Needs the official Blender build (5.3+: GPU rendering and native dispersion), unpacked in
+# ~/.local/opt/blender and linked as ~/.local/bin/blender. BLENDER=/path picks another build.
 set -euo pipefail
 dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)/wallpapers/.local/share/wallpapers/mono"
-blender="${BLENDER:-$(command -v blender)}"
+blender="${BLENDER:-$(command -v blender || echo "$HOME/.local/bin/blender")}"
+out="${OUT:-$dir/glass-dispersion.png}"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-
-# Fedora's Blender 5.2 RPM ships an OCIO 2.5 config that its OCIO 2.4 library refuses;
-# render with a copy marked 2.4 (the parts it needs load fine). Other builds bring their own.
-if [ "$(readlink -f "$blender")" = /usr/bin/blender ]; then
-  cp -r /usr/share/blender/*/datafiles/colormanagement "$work/ocio"
-  sed -i 's/^ocio_profile_version: 2\.5/ocio_profile_version: 2.4/' "$work/ocio/config.ocio"
-  export OCIO="$work/ocio/config.ocio"
-fi
-
-"$blender" -b -t "${THREADS:-0}" -P "$dir/src-glass-dispersion.py" -- --out "$work/render.png" "$@" 2>&1 \
-  | grep -vE 'OpenColorIO Warning|DeprecationWarning' \
-  | grep -E 'rendering on|no GPU|native dispersion|white balance|wrote|Error|Traceback' || true
+"$blender" -b -P "$dir/src-glass-dispersion.py" -- --out "$work/render.png" "$@" 2>&1 \
+  | grep -E 'rendering on|no GPU|native dispersion|white balance|wrote|Error|Traceback|this Blender' || true
 [ -f "$work/render.png" ] || { echo "render failed" >&2; exit 1; }
-magick "$work/render.png" -depth 8 "$dir/glass-dispersion.png"
-echo ":: $dir/glass-dispersion.png"
+cp "$work/render.png" "$out"
+echo ":: $out"

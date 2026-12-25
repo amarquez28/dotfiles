@@ -1,21 +1,18 @@
 """Glass ribbon with chromatic dispersion on black: the mono theme's wallpaper.
 
-Render (Blender 5.x, Cycles):
+Render with ~/dotfiles/scripts/render-glass-wallpaper, or directly (Blender 5.3+, Cycles):
   blender -b -P src-glass-dispersion.py -- --out glass-dispersion.png
-  blender -b -P src-glass-dispersion.py -- --out preview.png --scale 0.25 --samples 128
+  blender -b -P src-glass-dispersion.py -- --out preview.png --scale 0.25 --samples 128 --supersample 1
 
-Fedora's Blender 5.2 ships an OCIO 2.5 config its OCIO 2.4 library can't read (only
-"Standard" view then, which is what this uses anyway). render-glass-wallpaper in
-~/dotfiles/scripts works around it with a patched copy of the config.
-
-How it looks the way it does: the camera sees only black. Light panels behind and above
-the ribbon are invisible to camera rays but visible to light passing through the glass,
-so every bright pixel is refracted or reflected light. Blender 5.2's glass has no
-dispersion input, so the glass is built from one layer per slice of the spectrum, each
-with its own IOR (see make_glass). The left third of the 21:9 frame stays dark.
+What it is: a path-traced 3D scene. A thick glass ribbon (a twisted, rounded sweep, built
+below as a mesh) is lit only by emissive panels the camera can't see, so every bright pixel
+is light reflected off or refracted through the glass. Cycles' native spectral dispersion
+(Principled BSDF, exaggerated to Abbe number 4) splits that light into spectra at the edges.
+The render is saved as linear EXR and finished here: white balance (Cycles' dispersion comes
+out short on blue), supersampling, highlight roll-off, sRGB. The left third of the 21:9 frame
+stays dark for windows.
 """
 import argparse
-import colorsys
 import math
 import sys
 
@@ -29,26 +26,23 @@ ap.add_argument("--out", default="glass-dispersion.png")
 ap.add_argument("--width", type=int, default=3440)
 ap.add_argument("--height", type=int, default=1440)
 ap.add_argument("--scale", type=float, default=1.0, help="resolution scale for previews")
-ap.add_argument("--samples", type=int, default=2048)
-ap.add_argument("--ior", type=float, default=1.5, help="glass IOR (layered fallback: at the red end)")
+ap.add_argument("--samples", type=int, default=4096)
+ap.add_argument("--supersample", type=int, default=2,
+                help="render N times larger and average down: sharper edges (GPU time ~N^2)")
+ap.add_argument("--ior", type=float, default=1.5, help="glass IOR")
 ap.add_argument("--abbe", type=float, default=4.0,
                 help="native dispersion as an Abbe number: lower = more rainbow (crown glass ~60)")
-ap.add_argument("--dispersion", type=float, default=0.10,
-                help="IOR spread from red to violet (real glass ~0.02; exaggerated)")
 ap.add_argument("--light", type=float, default=5.0, help="strength of the lights behind the glass")
 ap.add_argument("--glow", type=float, default=0.0,
                 help="soft backlight, as a fraction of --light (higher = milkier glass)")
 ap.add_argument("--line-width", type=float, default=0.22,
                 help="width of the line lights; wider than the dispersion spread keeps white cores")
-ap.add_argument("--balance", default="1.12,1.0,1.36",
-                help="r,g,b gain of the glass so its highlights come out neutral white")
 ap.add_argument("--lights", default="glow,lines,top,low",
                 help="which light groups to use (for finding where a highlight comes from)")
 ap.add_argument("--line1", default="1.0,-0.6,-35,8", help="x,z,tilt,length of the second line light")
 ap.add_argument("--tint", default="1,1,1", help="r,g,b color of the lights")
 ap.add_argument("--exposure", type=float, default=0.0, help="stops, applied in finish()")
 ap.add_argument("--no-white-balance", dest="white_balance", action="store_false")
-ap.add_argument("--cpu", action="store_true", help="never use the GPU")
 args = ap.parse_args(argv)
 
 # ---------------------------------------------------------------- clean scene
@@ -72,26 +66,27 @@ cy.caustics_refractive = True
 cy.blur_glossy = 0.0
 scene.render.resolution_x = args.width
 scene.render.resolution_y = args.height
-scene.render.resolution_percentage = max(1, round(args.scale * 100))
+scene.render.resolution_percentage = max(1, round(args.scale * args.supersample * 100))
 # Output is linear EXR, finished by finish() below; no view transform is involved.
 
-if not args.cpu:
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
-        try:
-            prefs.compute_device_type = kind
-        except TypeError:
-            continue
-        prefs.get_devices()
-        gpus = [d for d in prefs.devices if d.type == kind]
-        if gpus:
-            for d in prefs.devices:
-                d.use = d.type == kind
-            cy.device = "GPU"
-            print(f"rendering on {kind}: {[d.name for d in gpus]}")
-            break
-    else:
-        print("no GPU backend available, rendering on CPU")
+# GPU required (NVIDIA OptiX, else CUDA): CPU renders take ~10 min and are loud.
+prefs = bpy.context.preferences.addons["cycles"].preferences
+for kind in ("OPTIX", "CUDA"):
+    try:
+        prefs.compute_device_type = kind
+    except TypeError:
+        continue
+    prefs.get_devices()
+    gpus = [d for d in prefs.devices if d.type == kind]
+    if gpus:
+        for d in prefs.devices:
+            d.use = d.type == kind
+        cy.device = "GPU"
+        cy.denoising_use_gpu = True   # else OpenImageDenoise runs on the CPU
+        print(f"rendering on {kind}: {[d.name for d in gpus]}")
+        break
+else:
+    sys.exit("no GPU found: use the official blender.org build (Fedora's has no CUDA/OptiX)")
 
 # ---------------------------------------------------------------- world: pure black
 world = bpy.data.worlds.new("black")
@@ -173,20 +168,6 @@ sub.levels = 1
 sub.render_levels = 2
 
 # ---------------------------------------------------------------- dispersive glass
-BANDS = 11
-HUE_SPAN = 0.68     # red (0) to blue-violet; magenta would waste the blue channel
-BALANCE = tuple(float(v) for v in args.balance.split(","))  # per-channel gain (r, g, b)
-
-
-def spectral_bands(n: int):
-    """n colors from red to violet whose sum is exactly white (per channel)."""
-    cols = [colorsys.hsv_to_rgb(HUE_SPAN * i / (n - 1), 1.0, 1.0) for i in range(n)]
-    sums = [sum(c[k] for c in cols) for k in range(3)]
-    # BALANCE compensates what thick glass loses: violet bends most, so total internal
-    # reflection traps more of it and white light comes out yellow-green otherwise.
-    return [tuple(c[k] / sums[k] * BALANCE[k] for k in range(3)) for c in cols]
-
-
 def make_glass_native():
     """Clear glass with Cycles' own spectral dispersion (Principled BSDF, Blender 5.3+).
     Returns None when this Blender doesn't have it."""
@@ -208,34 +189,10 @@ def make_glass_native():
     return mat
 
 
-def make_glass_layered():
-    """Fallback for builds without native dispersion (Fedora's Blender 5.2): one glass
-    layer per slice of the spectrum, each passing only its color, with the IOR rising
-    toward violet. Cruder: thick glass traps the high-IOR layers, which tints it."""
-    mat = bpy.data.materials.new("glass")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    for n in list(nt.nodes):
-        nt.nodes.remove(n)
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    acc = None
-    for i, col in enumerate(spectral_bands(BANDS)):
-        g = nt.nodes.new("ShaderNodeBsdfGlass")
-        g.inputs["Color"].default_value = (*col, 1.0)
-        g.inputs["Roughness"].default_value = 0.01
-        g.inputs["IOR"].default_value = args.ior + args.dispersion * i / (BANDS - 1)
-        if acc is None:
-            acc = g.outputs["BSDF"]
-        else:
-            add = nt.nodes.new("ShaderNodeAddShader")
-            nt.links.new(acc, add.inputs[0])
-            nt.links.new(g.outputs["BSDF"], add.inputs[1])
-            acc = add.outputs["Shader"]
-    nt.links.new(acc, out.inputs["Surface"])
-    return mat
-
-
-ribbon.data.materials.append(make_glass_native() or make_glass_layered())
+glass = make_glass_native()
+if glass is None:
+    sys.exit("this Blender has no native dispersion (Principled BSDF, 5.3+)")
+ribbon.data.materials.append(glass)
 
 
 # ---------------------------------------------------------------- hidden lights
@@ -309,6 +266,12 @@ def finish(exr_path: str, png_path: str) -> None:
     img = bpy.data.images.load(exr_path)
     w, h = img.size
     px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3]
+    n = args.supersample
+    if n > 1:
+        # average each n x n block in linear light: physically correct antialiasing,
+        # so thin glass edges stay crisp instead of stair-stepped or denoiser-softened
+        h, w = h // n, w // n
+        px = px[: h * n, : w * n].reshape(h, n, w, n, 3).mean(axis=(1, 3))
     px *= 2.0 ** args.exposure
     if args.white_balance:
         peak = px.max(axis=2)
