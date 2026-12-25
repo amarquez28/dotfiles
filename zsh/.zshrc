@@ -64,6 +64,18 @@ fcd-widget() {
 zle -N fcd-widget
 bindkey '^F' fcd-widget   # Ctrl+F
 
+# ROS 2 Jazzy (only exists inside the ros-jazzy distrobox)
+if [ -f /opt/ros/jazzy/setup.zsh ]; then
+  source /opt/ros/jazzy/setup.zsh
+  export ROS_DOMAIN_ID=42
+  export QT_QPA_PLATFORM=xcb
+  # tab completion for ros2/colcon (must come after compinit)
+  command -v register-python-argcomplete >/dev/null && {
+    eval "$(register-python-argcomplete ros2)"
+    eval "$(register-python-argcomplete colcon)"
+  }
+fi
+
 # ── tools ────────────────────────────────────────────────────────────────
 eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
