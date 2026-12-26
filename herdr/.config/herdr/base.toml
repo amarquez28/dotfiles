@@ -1,0 +1,18 @@
+# herdr: shared settings for both machines. Edit THIS file, not config.toml.
+# rice-herdr-config builds ~/.config/herdr/config.toml from this + theme.toml (theme-* package).
+# No [theme] section here: that comes from theme.toml.
+
+onboarding = false
+[keys]
+prefix = "Super+;"
+switch_workspace = "prefix+shift+1..9"
+focus_agent = "prefix+alt+1..9"
+[[keys.command]]
+key = "prefix+Super+g"
+type = "popup"
+command = "lazygit"
+description = "run lazygit"
+width = "80%"
+height = "80%"
+[ui.sound]
+enabled = false

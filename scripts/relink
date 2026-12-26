@@ -16,6 +16,6 @@ done
 for t in theme-*; do
   [ "$t" = "theme-$THEME" ] || stow -D --no-folding -t "$HOME" "$t" 2>/dev/null || true
 done
-stow --no-folding -t "$HOME" -R bat bin btop dms fontconfig ghostty niri qt wallpapers zsh "host-$HOST" "theme-$THEME"
+stow --no-folding -t "$HOME" -R bat bin btop dms fontconfig ghostty herdr niri qt wallpapers zsh "host-$HOST" "theme-$THEME"
 [ -e "$HOME/.config/nvim" ] || stow -t "$HOME" nvim
 echo ":: linked host-$HOST + theme-$THEME"

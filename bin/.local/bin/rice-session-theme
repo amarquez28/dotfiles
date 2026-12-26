@@ -60,3 +60,6 @@ g monospace-font-name 'JetBrains Mono 11'
 g font-antialiasing 'rgba'
 g font-hinting 'slight'
 log "applied $RICE_THEME (icons: $ICON_THEME, cursor: $cursor_theme $cursor_size)"
+
+# herdr: config.toml = base.toml + this theme's theme.toml
+"$HOME/.local/bin/rice-herdr-config" || log "rice-herdr-config failed"

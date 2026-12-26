@@ -1,0 +1,4 @@
+# herdr theme: gruvbox. Follows the terminal's ANSI palette (Ghostty's gruvbox), as before.
+[theme]
+name = "terminal"
+auto_switch = false

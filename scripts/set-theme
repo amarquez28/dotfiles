@@ -11,6 +11,7 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/rice"; mkdir -p "$state"
 echo "$new" > "$state/theme"
 THEME="$new" scripts/relink
 scripts/dms-apply-settings
+"$HOME/.local/bin/rice-herdr-config" || true
 if systemctl --user is-active -q niri.service; then
   systemctl --user restart rice-session-theme.service
   # shellcheck disable=SC1091
